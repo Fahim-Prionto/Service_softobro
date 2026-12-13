@@ -8,11 +8,11 @@ from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.password_validation import validate_password
 
+from .backends import user_for_identifier
 from .models import TwoFactorSettings, User
 
 R = User.Role
@@ -28,10 +28,8 @@ class ProtectedAuthenticationForm(AuthenticationForm):
         raw_username = (self.data.get(self.username_field.name) or "").strip()
         if not raw_username:
             return "", "unknown"
-        user = User.objects.filter(
-            Q(username__iexact=raw_username) | Q(phone=raw_username)
-        ).values_list("username", flat=True).first()
-        username = (user or raw_username).casefold()
+        user = user_for_identifier(raw_username)
+        username = (user.username if user else raw_username).casefold()
         raw_ip = self.request.META.get("REMOTE_ADDR", "")
         if getattr(settings, "USE_X_FORWARDED_FOR", False):
             forwarded = self.request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
@@ -106,6 +104,14 @@ class PhoneMixin:
            User.objects.filter(username=phone).exclude(pk=self.instance.pk).exists():
             raise ValidationError(_("This phone number is already used."))
         return phone
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip()
+        if email:
+            email_exists = User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists()
+            if email_exists:
+                raise ValidationError(_("This email address is already used."))
+        return email
 
 
 class UserCreateForm(PhoneMixin, forms.ModelForm):

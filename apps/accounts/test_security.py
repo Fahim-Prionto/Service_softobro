@@ -2,6 +2,7 @@ from django.contrib.sessions.models import Session
 from django.test import TestCase
 from django.urls import reverse
 
+from apps.accounts.forms import UserCreateForm
 from apps.audit.models import AuditLog
 from .models import LoginLockout, User
 
@@ -13,6 +14,39 @@ class AuthenticationSecurityTests(TestCase):
         self.user = User.objects.create_user(
             "01711111111", password="TempPass2026!", phone="01711111111",
             role=User.Role.DIV_SALES, must_change_password=True)
+
+    def test_login_accepts_email_case_insensitively(self):
+        self.user.email = "sales@example.com"
+        self.user.must_change_password = False
+        self.user.save(update_fields=["email", "must_change_password"])
+
+        response = self.client.post(reverse("login"), {
+            "username": "SALES@EXAMPLE.COM", "password": "TempPass2026!",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+
+    def test_duplicate_email_does_not_authenticate_ambiguous_account(self):
+        self.user.email = "shared@example.com"
+        self.user.save(update_fields=["email"])
+        User.objects.create_user(
+            "duplicate", password="OtherPass2026!", phone="01711111112",
+            email="SHARED@example.com", role=User.Role.DIV_SALES)
+
+        response = self.client.post(reverse("login"), {
+            "username": "shared@example.com", "password": "TempPass2026!",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_user_creation_rejects_duplicate_email_case_insensitively(self):
+        self.user.email = "sales@example.com"
+        self.user.save(update_fields=["email"])
+
+        form = UserCreateForm(data={"email": "SALES@example.com"}, creator=self.admin)
+
+        self.assertIn("email", form.errors)
 
     def test_login_lockout_and_superuser_unlock(self):
         url = reverse("login")

@@ -109,7 +109,11 @@ class Command(BaseCommand):
             value for value in User.objects.exclude(username="").values_list("username", flat=True)
             if normalize_phone(value) is not None
         )
+        existing_emails = {
+            email.casefold() for email in User.objects.exclude(email="").values_list("email", flat=True)
+        }
         file_phones = set()
+        file_emails = set()
         aliases = {}
 
         for index, row in enumerate(rows, start=2):
@@ -138,6 +142,12 @@ class Command(BaseCommand):
                     errors.append("email is invalid")
                 if len(email) > 254:
                     errors.append("email is too long")
+                email_key = email.casefold()
+                if email_key in existing_emails:
+                    errors.append("email is already used")
+                elif email_key in file_emails:
+                    errors.append("email is duplicated in the file")
+                file_emails.add(email_key)
             nid = clean_text(first(row, "nid"))
             if len(nid) > 20:
                 errors.append("nid is too long")

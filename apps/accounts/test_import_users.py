@@ -22,7 +22,7 @@ class ImportUsersFocusedTests(TestCase):
         Path("focused_users_test.passwords.csv").unlink(missing_ok=True)
 
     def write(self, rows):
-        fieldnames = ["first_name", "last_name", "phone", "role", "reports_to", "division"]
+        fieldnames = ["first_name", "last_name", "phone", "role", "reports_to", "division", "email"]
         with self.path.open("w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=fieldnames)
             writer.writeheader()
@@ -70,3 +70,20 @@ class ImportUsersFocusedTests(TestCase):
             self.assertTrue(child.must_change_password)
         password_file = Path("focused_users_test.passwords.csv")
         self.assertTrue(password_file.exists())
+
+    def test_import_rejects_email_already_in_use_case_insensitively(self):
+        self.admin.email = "admin@example.com"
+        self.admin.save(update_fields=["email"])
+        self.write([{
+            "first_name": "New",
+            "phone": "01710000001",
+            "role": "DIV_MANAGER",
+            "reports_to": self.admin.phone,
+            "division": "Dhaka",
+            "email": "ADMIN@example.com",
+        }])
+
+        with self.assertRaises(CommandError):
+            call_command("import_users", file=str(self.path))
+
+        self.assertFalse(User.objects.filter(phone="01710000001").exists())
