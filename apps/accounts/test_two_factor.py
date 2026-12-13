@@ -103,6 +103,30 @@ class TwoFactorTests(TestCase):
         self.assertFalse(Session.objects.filter(session_key=session_key).exists())
         self.assertTrue(AuditLog.objects.filter(action="TWO_FACTOR_RESET").exists())
 
+    def test_super_admin_can_enter_edit_mode_and_save_policy(self):
+        self.client.force_login(self.admin)
+        url = reverse("two_factor_settings")
+
+        view_response = self.client.get(url)
+        self.assertContains(view_response, 'name="action" value="edit"')
+        self.assertNotContains(view_response, 'name="action" value="save"')
+        self.assertTrue(view_response.context["form"].fields["required_roles"].disabled)
+
+        edit_response = self.client.post(url, {"action": "edit"})
+        self.assertContains(edit_response, 'name="action" value="save"')
+        self.assertContains(edit_response, "Cancel")
+        self.assertFalse(edit_response.context["form"].fields["required_roles"].disabled)
+
+        save_response = self.client.post(url, {
+            "action": "save",
+            "required_roles": [User.Role.DIV_MANAGER],
+        })
+
+        self.assertRedirects(save_response, url)
+        self.assertEqual(TwoFactorSettings.load().required_roles, [
+            User.Role.SUPER_ADMIN, User.Role.DIV_MANAGER,
+        ])
+
     def test_failed_totp_audits_without_storing_code_and_uses_login_lockout(self):
         self.finish_admin_setup()
         self.client.post(reverse("logout"))

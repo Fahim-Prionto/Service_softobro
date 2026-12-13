@@ -2,7 +2,12 @@
 {% block content %}
 <h2>{% trans "Two-factor policy" %}</h2>
 <form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
-  <button class="btn">{% trans "Save policy" %}</button>
+  {% if editing %}
+  <button class="btn" type="submit" name="action" value="save">{% trans "Save policy" %}</button>
+  <a class="btn light" href="{% url 'two_factor_settings' %}">{% trans "Cancel" %}</a>
+  {% else %}
+  <button class="btn" type="submit" name="action" value="edit">{% trans "Edit" %}</button>
+  {% endif %}
 </form>
 <h3>{% trans "Reset a user's authenticator" %}</h3>
 <div class="card scroll"><table class="grid">

@@ -331,8 +331,13 @@ def two_factor_settings(request):
     if request.user.role != User.Role.SUPER_ADMIN:
         raise PermissionDenied
     config = TwoFactorSettings.load()
-    form = TwoFactorPolicyForm(request.POST or None, instance=config)
-    if request.method == "POST" and form.is_valid():
+    action = request.POST.get("action") if request.method == "POST" else None
+    editing = action in {"edit", "save"}
+    form_data = request.POST if action == "save" else None
+    form = TwoFactorPolicyForm(form_data, instance=config)
+    for field in form.fields.values():
+        field.disabled = not editing
+    if action == "save" and form.is_valid():
         config.required_roles = form.cleaned_data["required_roles"]
         config.updated_by = request.user
         config.save()
@@ -341,7 +346,9 @@ def two_factor_settings(request):
         messages.success(request, _("Two-factor policy saved."))
         return redirect("two_factor_settings")
     users = User.objects.filter(is_active=True).exclude(pk=request.user.pk).order_by("role", "first_name")
-    return render(request, "accounts/two_factor_settings.html", {"form": form, "users": users})
+    return render(request, "accounts/two_factor_settings.html", {
+        "form": form, "users": users, "editing": editing,
+    })
 
 
 @login_required
