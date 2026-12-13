@@ -1,0 +1,13 @@
+[Unit]
+Description=Monthly Service Management backup restore verification
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=service-mgmt
+Group=service-mgmt
+EnvironmentFile=/srv/service-mgmt/.env.production
+EnvironmentFile=/srv/service-mgmt/.env.backup
+ExecStart=/srv/service-mgmt/deploy/verify_backup.sh
+PrivateTmp=true

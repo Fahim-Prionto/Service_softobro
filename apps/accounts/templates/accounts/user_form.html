@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{{ title }}</h2>
+<form method="post" class="card narrow" {% if multipart %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+{% include "accounts/_form.html" %}
+<button class="btn">{% trans "Save" %}</button> <a href="{% url 'user_list' %}">{% trans "Cancel" %}</a></form>
+{% endblock %}

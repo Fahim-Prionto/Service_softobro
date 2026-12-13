@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{% trans "My profile" %}</h2>
+<div class="card"><table class="kv">
+<tr><th>{% trans "Name" %}</th><td>{{ u.display_name }}</td></tr>
+<tr><th>{% trans "Role" %}</th><td>{{ u.get_role_display }}</td></tr>
+<tr><th>{% trans "Area" %}</th><td>{{ u.area_display }}</td></tr>
+<tr><th>{% trans "Reports to" %}</th><td>{{ u.reports_to.display_name|default:"-" }}</td></tr>
+<tr><th>{% trans "Phone" %}</th><td>{{ u.phone }}</td></tr>
+<tr><th>{% trans "Email" %}</th><td>{{ u.email|default:"-" }}</td></tr>
+<tr><th>{% trans "NID" %}</th><td>{{ u.nid|default:"-" }}</td></tr>
+<tr><th>{% trans "Joined" %}</th><td>{{ u.joining_date|default:"-" }}</td></tr>
+</table>{% if u.photo %}<img src="{% url 'protected_media' u.photo.name %}" class="avatar" alt="">{% endif %}
+<p><a class="btn" href="{% url 'password_change' %}">{% trans "Change password" %}</a></p>
+<h3>{% trans "Preferences" %}</h3>
+<form method="post">{% csrf_token %}{% include "accounts/_form.html" %}
+<button class="btn">{% trans "Save preferences" %}</button></form>
+<h3>{% trans "Two-factor login" %}</h3>
+{% if u.two_factor_enabled %}
+<p>{% trans "Authenticator enabled" %}</p>
+{% if not u.requires_two_factor %}<form method="post" action="{% url 'two_factor_disable' %}">{% csrf_token %}<button class="btn light">{% trans "Disable two-factor login" %}</button></form>{% endif %}
+{% else %}<p><a class="btn light" href="{% url 'two_factor_setup' %}">{% trans "Set up authenticator" %}</a></p>{% endif %}
+</div>
+{% endblock %}

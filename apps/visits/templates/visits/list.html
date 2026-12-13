@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{% trans "Visits" %}</h2><span>{% include "_export_btn.html" %} <a class="btn light" href="{% url 'visit_map' %}">{% trans "Map" %}</a> <a class="btn" href="{% url 'visit_start' %}">+ {% trans "Start visit" %}</a></span></div>
+<form class="filters" method="get">
+<input name="q" value="{{ q }}" placeholder="{% trans 'Client name' %}"><input type="date" name="date" value="{{ date }}">
+<select name="status"><option value="">{% trans "Any" %}</option><option value="open" {% if status == "open" %}selected{% endif %}>{% trans "Open" %}</option><option value="done" {% if status == "done" %}selected{% endif %}>{% trans "Completed" %}</option></select>
+<button class="btn">{% trans "Filter" %}</button></form>
+<div class="card scroll"><table class="grid">
+<tr><th>{% trans "When" %}</th><th>{% trans "By" %}</th><th>{% trans "Client" %}</th><th>{% trans "Purpose" %}</th><th>{% trans "Duration" %}</th><th></th></tr>
+{% for v in page %}<tr><td><a href="{% url 'visit_detail' v.pk %}">{{ v.check_in_at|date:"d M Y, h:i A" }}</a></td>
+<td>{{ v.user.display_name }}</td><td>{{ v.client.name }}</td><td>{{ v.purpose }}</td>
+<td>{% if v.is_open %}<span class="tag warn">{% trans "Open" %}</span>{% else %}{{ v.duration_minutes }} {% trans "min" %}{% endif %}</td>
+<td>{% if v.is_far %}<span class="tag off">{% trans "Far from client" %}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">{% trans "No visits found." %}</td></tr>{% endfor %}
+</table></div>
+<p class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}&date={{ date }}&status={{ status }}">Prev</a>{% endif %}
+{% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q }}&date={{ date }}&status={{ status }}">{% trans "Next" %}</a>{% endif %}</p>
+{% endblock %}

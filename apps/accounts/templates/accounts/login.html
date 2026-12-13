@@ -1,0 +1,10 @@
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% trans "Login" %}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="center"><form method="post" class="card login">{% csrf_token %}
+<h2>{% trans "Service Management" %}</h2>
+{% for error in form.non_field_errors %}<div class="msg error">{{ error }}</div>{% endfor %}
+<div class="field"><label>{% trans "Phone or username" %}</label><input name="username" autofocus required></div>
+<div class="field"><label>{% trans "Password" %}</label><input type="password" name="password" required></div>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn">{% trans "Log in" %}</button></form></body></html>

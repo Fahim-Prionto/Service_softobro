@@ -1,0 +1,5 @@
+{% for e in form.non_field_errors %}<div class="msg error">{{ e }}</div>{% endfor %}
+{% load i18n %}{% for f in form %}{% if f.is_hidden %}{{ f }}{% else %}<div class="field" data-field="{{ f.name }}">
+<label for="{{ f.id_for_label }}">{% trans f.label %}</label>{{ f }}
+{% if f.help_text %}<small>{% trans f.help_text %}</small>{% endif %}
+{% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}

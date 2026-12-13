@@ -1,0 +1,11 @@
+[Unit]
+Description=Verify latest Service Management backup monthly
+
+[Timer]
+OnCalendar=*-*-1 04:00:00
+Persistent=true
+RandomizedDelaySec=2h
+Unit=service-mgmt-verify-backup.service
+
+[Install]
+WantedBy=timers.target

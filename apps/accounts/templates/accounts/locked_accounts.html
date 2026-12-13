@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{% trans "Locked accounts" %}</h2>
+<div class="card scroll"><table class="grid"><thead><tr><th>{% trans "Username" %}</th><th>{% trans "IP address" %}</th><th>{% trans "Failed attempts" %}</th><th>{% trans "Locked until" %}</th><th></th></tr></thead><tbody>
+{% for lock in locks %}<tr><td>{{ lock.username }}</td><td>{{ lock.ip_address }}</td><td>{{ lock.failed_attempts }}</td><td>{{ lock.locked_until }}</td>
+<td><form method="post" action="{% url 'unlock_account' lock.pk %}">{% csrf_token %}<button class="btn light">{% trans "Unlock" %}</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">{% trans "No active login locks." %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

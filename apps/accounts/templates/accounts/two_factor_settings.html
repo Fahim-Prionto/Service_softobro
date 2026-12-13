@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Two-factor policy" %}</h2>
+<form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
+  <button class="btn">{% trans "Save policy" %}</button>
+</form>
+<h3>{% trans "Reset a user's authenticator" %}</h3>
+<div class="card scroll"><table class="grid">
+<tr><th>{% trans "Name" %}</th><th>{% trans "Role" %}</th><th>{% trans "Two-factor" %}</th><th></th></tr>
+{% for target in users %}<tr><td>{{ target.display_name }}</td><td>{{ target.get_role_display }}</td>
+<td>{% if target.two_factor_enabled %}{% trans "Enabled" %}{% else %}{% trans "Not set up" %}{% endif %}</td><td>
+<form method="post" action="{% url 'two_factor_reset' target.pk %}">{% csrf_token %}
+<button class="link">{% trans "Reset" %}</button></form></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

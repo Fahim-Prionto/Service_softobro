@@ -1,0 +1,53 @@
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Service Management{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body>
+<button class="sidebar-toggle" type="button" aria-label="{% trans 'Open menu' %}" aria-expanded="false">☰</button>
+<div class="sidebar-backdrop"></div>
+<aside class="side">
+  <div class="brand">
+    <div class="brand-mark">SM</div>
+    <h1>{% trans "Service" %}<br>{% trans "Management" %}</h1>
+  </div>
+  <nav>
+    <a href="{% url 'dashboard' %}" data-nav="dashboard"><span class="nav-icon">⌂</span>{% trans "Dashboard" %}</a>
+    <a href="{% url 'client_list' %}" data-nav="clients"><span class="nav-icon">◫</span>{% trans "Clients" %}</a>
+    <a href="{% url 'visit_list' %}" data-nav="visits"><span class="nav-icon">◆</span>{% trans "Visits" %}</a>
+    <a href="{% url 'attendance_dashboard' %}" data-nav="attendance"><span class="nav-icon">◷</span>{% trans "Attendance" %}</a>
+    <a href="{% url 'notifications:list' %}" class="notification-link" aria-label="{% trans 'Notifications' %}">
+      <span class="nav-icon" aria-hidden="true">♢</span>{% trans "Notifications" %}
+      {% if unread_notification_count %}<span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'leave_list' %}" data-nav="leave"><span class="nav-icon">≡</span>{% trans "Leave" %}</a>
+    <a href="{% url 'followup_list' %}" data-nav="followups"><span class="nav-icon">↻</span>{% trans "Follow-ups" %}</a>
+    <a href="{% url 'sale_list' %}" data-nav="sales"><span class="nav-icon">৳</span>{% trans "Sales" %}</a>
+    <a href="{% url 'targets' %}" data-nav="targets"><span class="nav-icon">◎</span>{% trans "Targets" %}</a>
+    <a href="{% url 'commission_list' %}" data-nav="commission"><span class="nav-icon">%</span>{% trans "Commission" %}</a>
+    <a href="{% url 'report_today' %}" data-nav="reports"><span class="nav-icon">▤</span>{% trans "Daily report" %}</a>
+    {% if user.creatable_roles %}<a href="{% url 'report_team' %}"><span class="nav-icon">▦</span>{% trans "Team reports" %}</a>{% endif %}
+    <a href="{% url 'user_list' %}" data-nav="users"><span class="nav-icon">◎</span>{% trans "My team" %}</a>
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'audit_list' %}"><span class="nav-icon">⌁</span>{% trans "Audit log" %}</a>{% endif %}
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'locked_accounts' %}"><span class="nav-icon">⊘</span>{% trans "Locked accounts" %}</a>{% endif %}
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'two_factor_settings' %}"><span class="nav-icon">◉</span>{% trans "Two-factor policy" %}</a>{% endif %}
+    {% if user.creatable_roles %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}
+    <a href="{% url 'profile' %}" data-nav="profile"><span class="nav-icon">○</span>{% trans "My profile" %}</a>
+  </nav>
+  <div class="me">{{ user.display_name }}<small>{{ user.get_role_display }}</small>
+    <form class="language-switch" method="post" action="{% url 'language_switch' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="link" name="language" value="en" {% if LANGUAGE_CODE == 'en' %}aria-current="true"{% endif %}>English</button> /
+      <button class="link" name="language" value="bn" {% if LANGUAGE_CODE == 'bn' %}aria-current="true"{% endif %}>বাংলা</button>
+    </form>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">{% trans "Log out" %}</button></form></div>
+</aside>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'js/app.js' %}"></script>
+</body></html>

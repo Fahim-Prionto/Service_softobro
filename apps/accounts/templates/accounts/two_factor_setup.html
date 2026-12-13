@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Set up two-factor login" %}</h2>
+<div class="card narrow">
+  <p>{% trans "Scan this QR code with an authenticator app, then enter its current six-digit code." %}</p>
+  <img src="{% url 'two_factor_qr' %}" alt="{% trans 'Authenticator setup QR code' %}" width="220" height="220">
+  <p>{% trans "Manual setup key" %}: <code>{{ user.totp_secret }}</code></p>
+  <form method="post">{% csrf_token %}{% include "accounts/_form.html" %}
+    <button class="btn">{% trans "Verify and enable" %}</button>
+  </form>
+</div>
+{% endblock %}

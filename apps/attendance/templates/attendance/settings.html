@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Attendance settings" %}</h2>
+<p class="muted">{% trans "Employees are marked late after the configured work start plus the grace period." %}</p>
+<form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
+<button class="btn">{% trans "Save settings" %}</button></form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Two-factor verification" %}</h2>
+<form method="post" class="card narrow">{% csrf_token %}
+  <p>{% trans "Enter the six-digit authenticator code or an unused recovery code." %}</p>
+  {% include "accounts/_form.html" %}
+  <button class="btn">{% trans "Verify" %}</button>
+</form>
+{% endblock %}

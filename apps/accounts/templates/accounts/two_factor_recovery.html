@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Save your recovery codes" %}</h2>
+<div class="msg error">{% trans "Each code can be used once. This list will not be shown again." %}</div>
+<div class="card narrow"><pre>{% for code in codes %}{{ code }}
+{% endfor %}</pre><a class="btn" href="{% url 'dashboard' %}">{% trans "Continue" %}</a></div>
+{% endblock %}

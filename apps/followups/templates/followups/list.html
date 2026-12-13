@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{% trans "Follow-ups" %}</h2><a class="btn" href="{% url 'followup_create' %}">+ {% trans "Schedule" %}</a></div>
+{% if has_team %}<p class="tabs"><a class="{% if scope == 'mine' %}on{% endif %}" href="?scope=mine">{% trans "Mine" %}</a>
+<a class="{% if scope == 'team' %}on{% endif %}" href="?scope=team">{% trans "My team" %}</a></p>{% endif %}
+<p class="tabs">
+<a class="{% if tab == 'due' %}on{% endif %}" href="?scope={{ scope }}&tab=due">{% trans "Due / overdue" %} ({{ counts.due }})</a>
+<a class="{% if tab == 'upcoming' %}on{% endif %}" href="?scope={{ scope }}&tab=upcoming">{% trans "Upcoming" %} ({{ counts.upcoming }})</a>
+<a class="{% if tab == 'closed' %}on{% endif %}" href="?scope={{ scope }}&tab=closed">{% trans "Closed" %} ({{ counts.closed }})</a></p>
+<div class="card scroll"><table class="grid">
+<tr><th>{% trans "Due" %}</th><th>{% trans "Client" %}</th><th>{% trans "For" %}</th><th>{% trans "Assigned by" %}</th><th>{% trans "Note" %}</th><th></th></tr>
+{% for f in page %}<tr>
+<td>{{ f.due_date|date:"d M Y" }} {% if f.is_overdue %}<span class="tag off">{% trans "Overdue" %}</span>{% elif f.status != 'PENDING' %}<span class="tag {% if f.status == 'DONE' %}ok{% endif %}">{{ f.get_status_display }}</span>{% endif %}</td>
+<td><a href="{% url 'client_detail' f.client.pk %}">{{ f.client.name }}</a></td>
+<td>{{ f.assigned_to.display_name }}</td><td>{{ f.assigned_by.display_name }}</td>
+<td>{{ f.note|default:"-" }}{% if f.result_note %}<br><small>{% trans "Result" %}: {{ f.result_note }}</small>{% endif %}</td>
+<td>{% if f.status == 'PENDING' %}
+<a href="{% url 'visit_start' %}?client={{ f.client.pk }}">{% trans "Visit" %}</a>
+<form method="post" action="{% url 'followup_done' f.pk %}" class="inline">{% csrf_token %}<input name="result_note" placeholder="{% trans 'Result (optional)' %}" class="mini"><button class="link">{% trans "Done" %}</button></form>
+<form method="post" action="{% url 'followup_cancel' f.pk %}" class="inline">{% csrf_token %}<button class="link">{% trans "Cancel" %}</button></form>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="muted">{% trans "Nothing here." %}</td></tr>{% endfor %}
+</table></div>
+<p class="pager">{% if page.has_previous %}<a href="?scope={{ scope }}&tab={{ tab }}&page={{ page.previous_page_number }}">Prev</a>{% endif %}
+{% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+{% if page.has_next %}<a href="?scope={{ scope }}&tab={{ tab }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}</p>
+{% endblock %}

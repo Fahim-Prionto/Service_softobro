@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{% trans "Targets" %}</h2>{% if user.creatable_roles %}<a class="btn" href="{% url 'targets_set' %}?ym={{ ym }}">{% trans "Set team targets" %}</a>{% endif %}</div>
+<form class="filters" method="get"><input type="month" name="ym" value="{{ ym }}"><button class="btn">{% trans "Show" %}</button></form>
+<h3>{% trans "My progress" %} - {{ ym }}</h3>
+<div class="cards">{% for c in mine %}<div class="card"><small>{{ c.label }}</small>
+<div class="stat"><b>{{ c.actual|floatformat:"-2" }}</b></div>
+{% if c.target %}<div class="pbar"><div style="width:{{ c.w }}%"></div></div><small>{% trans "Target" %} {{ c.target|floatformat:"-2" }} - {{ c.pct }}%</small>{% else %}<small>{% trans "No target set" %}</small>{% endif %}</div>{% endfor %}</div>
+{% if page %}<h3>{% trans "Team progress" %}</h3>
+<form class="filters" method="get"><input type="hidden" name="ym" value="{{ ym }}"><input name="q" value="{{ q }}" placeholder="{% trans 'Name or phone' %}"><button class="btn">{% trans "Search" %}</button></form>
+<div class="card scroll"><table class="grid"><tr><th>Name</th><th>Role</th>{% for k, l in metrics %}<th>{{ l }}</th>{% endfor %}</tr>
+{% for r in team_rows %}<tr><td>{{ r.u.display_name }}</td><td>{{ r.u.get_role_display }}</td>
+{% for c in r.cells %}<td>{{ c.actual|floatformat:"-2" }}{% if c.target %} / {{ c.target|floatformat:"-2" }} <span class="tag {% if c.pct >= 100 %}ok{% endif %}">{{ c.pct }}%</span>{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="6" class="muted">{% trans "No team members." %}</td></tr>{% endfor %}</table></div>
+<p class="pager">{% if page.has_previous %}<a href="?ym={{ ym }}&q={{ q }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+{% if page.has_next %}<a href="?ym={{ ym }}&q={{ q }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}</p>{% endif %}
+{% endblock %}

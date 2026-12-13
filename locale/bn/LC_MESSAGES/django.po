@@ -1,0 +1,1429 @@
+msgid ""
+msgstr ""
+"Language: bn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Service"
+msgstr "সেবা"
+
+msgid "Management"
+msgstr "ব্যবস্থাপনা"
+
+msgid "Service Management"
+msgstr "সেবা ব্যবস্থাপনা"
+
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+msgid "Clients"
+msgstr "গ্রাহক"
+
+msgid "Visits"
+msgstr "ভিজিট"
+
+msgid "Attendance"
+msgstr "উপস্থিতি"
+
+msgid "Notifications"
+msgstr "বিজ্ঞপ্তি"
+
+msgid "Leave"
+msgstr "ছুটি"
+
+msgid "Follow-ups"
+msgstr "ফলো-আপ"
+
+msgid "Sales"
+msgstr "বিক্রয়"
+
+msgid "Targets"
+msgstr "লক্ষ্যমাত্রা"
+
+msgid "Commission"
+msgstr "কমিশন"
+
+msgid "Daily report"
+msgstr "দৈনিক প্রতিবেদন"
+
+msgid "Team reports"
+msgstr "দলের প্রতিবেদন"
+
+msgid "My team"
+msgstr "আমার দল"
+
+msgid "Audit log"
+msgstr "অডিট লগ"
+
+msgid "Locked accounts"
+msgstr "লক করা অ্যাকাউন্ট"
+
+msgid "Two-factor policy"
+msgstr "দুই-ধাপ যাচাইকরণ নীতি"
+
+msgid "+ Add member"
+msgstr "+ সদস্য যোগ করুন"
+
+msgid "My profile"
+msgstr "আমার প্রোফাইল"
+
+msgid "Log out"
+msgstr "লগ আউট"
+
+msgid "Login"
+msgstr "লগইন"
+
+msgid "Phone or username"
+msgstr "ফোন বা ব্যবহারকারীর নাম"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+msgid "Log in"
+msgstr "লগইন করুন"
+
+msgid "Welcome"
+msgstr "স্বাগতম"
+
+msgid "You have an open visit at"
+msgstr "আপনার একটি চলমান ভিজিট আছে:"
+
+msgid "Continue / check out"
+msgstr "চালিয়ে যান / চেক-আউট করুন"
+
+msgid "Start a visit"
+msgstr "ভিজিট শুরু করুন"
+
+msgid "Attendance today"
+msgstr "আজকের উপস্থিতি"
+
+msgid "Check in"
+msgstr "চেক-ইন"
+
+msgid "Check out"
+msgstr "চেক-আউট"
+
+msgid "Checked out"
+msgstr "চেক-আউট সম্পন্ন"
+
+msgid "Team"
+msgstr "দল"
+
+msgid "present"
+msgstr "উপস্থিত"
+
+msgid "late"
+msgstr "দেরি"
+
+msgid "absent"
+msgstr "অনুপস্থিত"
+
+msgid "on leave"
+msgstr "ছুটিতে"
+
+msgid "You have no submitted report for"
+msgstr "আপনি এই তারিখের প্রতিবেদন জমা দেননি:"
+
+msgid "Write it now"
+msgstr "এখনই লিখুন"
+
+msgid "it will be marked late"
+msgstr "এটি দেরিতে জমা হিসেবে চিহ্নিত হবে"
+
+msgid "overdue follow-ups"
+msgstr "মেয়াদোত্তীর্ণ ফলো-আপ"
+
+msgid "Open"
+msgstr "খুলুন"
+
+msgid "sales waiting for your approval"
+msgstr "টি বিক্রয় অনুমোদনের অপেক্ষায়"
+
+msgid "Open sales"
+msgstr "বিক্রয় দেখুন"
+
+msgid "daily reports waiting for your review"
+msgstr "টি দৈনিক প্রতিবেদন পর্যালোচনার অপেক্ষায়"
+
+msgid "Open team reports"
+msgstr "দলের প্রতিবেদন দেখুন"
+
+msgid "Follow-ups due today"
+msgstr "আজকের ফলো-আপ"
+
+msgid "Not started"
+msgstr "শুরু হয়নি"
+
+msgid "Today's report"
+msgstr "আজকের প্রতিবেদন"
+
+msgid "My visits today"
+msgstr "আজকের আমার ভিজিট"
+
+msgid "Visits today (me + team)"
+msgstr "আজকের ভিজিট (আমি + দল)"
+
+msgid "Team members"
+msgstr "দলের সদস্য"
+
+msgid "Daily reports, follow-up reminders, targets and commission"
+msgstr "দৈনিক প্রতিবেদন, ফলো-আপের অনুস্মারক, লক্ষ্যমাত্রা এবং কমিশন"
+
+msgid "Change password"
+msgstr "পাসওয়ার্ড পরিবর্তন করুন"
+
+msgid "Save"
+msgstr "সংরক্ষণ করুন"
+
+msgid "Add member"
+msgstr "সদস্য যোগ করুন"
+
+msgid "Name or phone"
+msgstr "নাম বা ফোন"
+
+msgid "All roles"
+msgstr "সব ভূমিকা"
+
+msgid "Any status"
+msgstr "যেকোনো অবস্থা"
+
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgid "Filter"
+msgstr "ফিল্টার"
+
+msgid "Name"
+msgstr "নাম"
+
+msgid "Role"
+msgstr "ভূমিকা"
+
+msgid "Area"
+msgstr "এলাকা"
+
+msgid "Reports to"
+msgstr "যার অধীনে"
+
+msgid "Phone"
+msgstr "ফোন"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "Deactivate"
+msgstr "নিষ্ক্রিয় করুন"
+
+msgid "Activate"
+msgstr "সক্রিয় করুন"
+
+msgid "No team members yet."
+msgstr "এখনো কোনো দলের সদস্য নেই।"
+
+msgid "Page %(current)s of %(total)s"
+msgstr "%(total)s পৃষ্ঠার মধ্যে %(current)s পৃষ্ঠা"
+
+msgid "Next"
+msgstr "পরবর্তী"
+
+msgid "Add client"
+msgstr "গ্রাহক যোগ করুন"
+
+msgid "Add follow-up"
+msgstr "ফলো-আপ যোগ করুন"
+
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+msgid "Address"
+msgstr "ঠিকানা"
+
+msgid "Interested in"
+msgstr "আগ্রহের সেবা"
+
+msgid "Saved location"
+msgstr "সংরক্ষিত অবস্থান"
+
+msgid "View on map"
+msgstr "মানচিত্রে দেখুন"
+
+msgid "Contact persons"
+msgstr "যোগাযোগের ব্যক্তি"
+
+msgid "Designation"
+msgstr "পদবি"
+
+msgid "No contact persons yet."
+msgstr "এখনো কোনো যোগাযোগের ব্যক্তি নেই।"
+
+msgid "Add contact"
+msgstr "যোগাযোগের ব্যক্তি যোগ করুন"
+
+msgid "Recent visits"
+msgstr "সাম্প্রতিক ভিজিট"
+
+msgid "Outcome"
+msgstr "ফলাফল"
+
+msgid "No visits yet."
+msgstr "এখনো কোনো ভিজিট নেই।"
+
+msgid "Set team targets"
+msgstr "দলের লক্ষ্যমাত্রা নির্ধারণ করুন"
+
+msgid "My progress"
+msgstr "আমার অগ্রগতি"
+
+msgid "No target set"
+msgstr "কোনো লক্ষ্যমাত্রা নির্ধারণ করা হয়নি"
+
+msgid "Team progress"
+msgstr "দলের অগ্রগতি"
+
+msgid "Search"
+msgstr "খুঁজুন"
+
+msgid "No team members."
+msgstr "দলের কোনো সদস্য নেই।"
+
+msgid "Set targets"
+msgstr "লক্ষ্যমাত্রা নির্ধারণ করুন"
+
+msgid "Load"
+msgstr "লোড করুন"
+
+msgid "Save targets"
+msgstr "লক্ষ্যমাত্রা সংরক্ষণ করুন"
+
+msgid "Empty boxes are left unchanged. Revenue targets are what commission slabs are measured against."
+msgstr "ফাঁকা ঘরগুলো অপরিবর্তিত থাকবে। আয়ের লক্ষ্যমাত্রার ভিত্তিতে কমিশনের স্তর হিসাব করা হয়।"
+
+msgid "Next page"
+msgstr "পরবর্তী পৃষ্ঠা"
+
+msgid "Previous page"
+msgstr "পূর্ববর্তী পৃষ্ঠা"
+
+msgid "My reports"
+msgstr "আমার প্রতিবেদন"
+
+msgid "No reports yet."
+msgstr "এখনো কোনো প্রতিবেদন নেই।"
+
+msgid "Time"
+msgstr "সময়"
+
+msgid "Person met"
+msgstr "সাক্ষাৎ করা ব্যক্তি"
+
+msgid "No visits on this day."
+msgstr "এই দিনে কোনো ভিজিট নেই।"
+
+msgid "Correct visit"
+msgstr "ভিজিট সংশোধন করুন"
+
+msgid "Visit by"
+msgstr "ভিজিট করেছেন"
+
+msgid "on"
+msgstr "তারিখে"
+
+msgid "Times, GPS and photos cannot be changed. Every correction is kept in the audit log with your reason."
+msgstr "সময়, GPS এবং ছবি পরিবর্তন করা যাবে না। প্রতিটি সংশোধন কারণসহ অডিট লগে রাখা হয়।"
+
+msgid "Client page"
+msgstr "গ্রাহকের পৃষ্ঠা"
+
+msgid "Visited by"
+msgstr "ভিজিট করেছেন"
+
+msgid "Check-in"
+msgstr "চেক-ইন"
+
+msgid "accuracy"
+msgstr "নির্ভুলতা"
+
+msgid "m from the client's saved location"
+msgstr "মিটার গ্রাহকের সংরক্ষিত অবস্থান থেকে"
+
+msgid "m from client"
+msgstr "মিটার গ্রাহকের অবস্থান থেকে"
+
+msgid "Check-out"
+msgstr "চেক-আউট"
+
+msgid "Discussion"
+msgstr "আলোচনা"
+
+msgid "Next action"
+msgstr "পরবর্তী পদক্ষেপ"
+
+msgid "Next follow-up"
+msgstr "পরবর্তী ফলো-আপ"
+
+msgid "Correct this visit"
+msgstr "এই ভিজিট সংশোধন করুন"
+
+msgid "Photos"
+msgstr "ছবি"
+
+msgid "Visit photo"
+msgstr "ভিজিটের ছবি"
+
+msgid "No photos yet."
+msgstr "এখনো কোনো ছবি নেই।"
+
+msgid "Add photos"
+msgstr "ছবি যোগ করুন"
+
+msgid "Upload photos"
+msgstr "ছবি আপলোড করুন"
+
+msgid "More photos (optional)"
+msgstr "আরও ছবি (ঐচ্ছিক)"
+
+msgid "Client, phone or contact person"
+msgstr "গ্রাহক, ফোন বা যোগাযোগের ব্যক্তি"
+
+msgid "Mine only"
+msgstr "শুধু আমার"
+
+msgid "Client"
+msgstr "গ্রাহক"
+
+msgid "Type"
+msgstr "ধরন"
+
+msgid "Owner"
+msgstr "দায়িত্বপ্রাপ্ত"
+
+msgid "No clients yet."
+msgstr "এখনো কোনো গ্রাহক নেই।"
+
+msgid "Start visit"
+msgstr "ভিজিট শুরু করুন"
+
+msgid "Map"
+msgstr "মানচিত্র"
+
+msgid "Client name"
+msgstr "গ্রাহকের নাম"
+
+msgid "Any"
+msgstr "যেকোনো"
+
+msgid "Completed"
+msgstr "সম্পন্ন"
+
+msgid "When"
+msgstr "সময়"
+
+msgid "By"
+msgstr "দ্বারা"
+
+msgid "Purpose"
+msgstr "উদ্দেশ্য"
+
+msgid "Duration"
+msgstr "সময়কাল"
+
+msgid "min"
+msgstr "মিনিট"
+
+msgid "Far from client"
+msgstr "গ্রাহকের অবস্থান থেকে দূরে"
+
+msgid "No visits found."
+msgstr "কোনো ভিজিট পাওয়া যায়নি।"
+
+msgid "Schedule"
+msgstr "সময় নির্ধারণ করুন"
+
+msgid "Mine"
+msgstr "আমার"
+
+msgid "Due / overdue"
+msgstr "নির্ধারিত / মেয়াদোত্তীর্ণ"
+
+msgid "Upcoming"
+msgstr "আসন্ন"
+
+msgid "Closed"
+msgstr "বন্ধ"
+
+msgid "Due"
+msgstr "নির্ধারিত তারিখ"
+
+msgid "For"
+msgstr "যার জন্য"
+
+msgid "Assigned by"
+msgstr "নির্ধারণ করেছেন"
+
+msgid "Note"
+msgstr "নোট"
+
+msgid "Overdue"
+msgstr "মেয়াদোত্তীর্ণ"
+
+msgid "Result"
+msgstr "ফলাফল"
+
+msgid "Visit"
+msgstr "ভিজিট"
+
+msgid "Result (optional)"
+msgstr "ফলাফল (ঐচ্ছিক)"
+
+msgid "Done"
+msgstr "সম্পন্ন"
+
+msgid "Cancel"
+msgstr "বাতিল"
+
+msgid "Nothing here."
+msgstr "এখানে কিছু নেই।"
+
+msgid "Record sale"
+msgstr "বিক্রয় নথিভুক্ত করুন"
+
+msgid "Approved in this list"
+msgstr "এই তালিকায় অনুমোদিত"
+
+msgid "sale amount"
+msgstr "বিক্রয়ের পরিমাণ"
+
+msgid "collected"
+msgstr "আদায়"
+
+msgid "Date"
+msgstr "তারিখ"
+
+msgid "Amount"
+msgstr "পরিমাণ"
+
+msgid "Collected"
+msgstr "আদায়কৃত"
+
+msgid "Approve"
+msgstr "অনুমোদন"
+
+msgid "Reason"
+msgstr "কারণ"
+
+msgid "Reject"
+msgstr "প্রত্যাখ্যান"
+
+msgid "Update collected"
+msgstr "আদায়কৃত পরিমাণ হালনাগাদ করুন"
+
+msgid "No sales found."
+msgstr "কোনো বিক্রয় পাওয়া যায়নি।"
+
+msgid "Previous"
+msgstr "পূর্ববর্তী"
+
+msgid "Rates and settings"
+msgstr "হার ও সেটিংস"
+
+msgid "Show"
+msgstr "দেখান"
+
+msgid "Calculate / recalculate"
+msgstr "হিসাব করুন / পুনরায় হিসাব করুন"
+
+msgid "Mark all as paid"
+msgstr "সবগুলো পরিশোধিত হিসেবে চিহ্নিত করুন"
+
+msgid "Paid records are never changed by recalculation."
+msgstr "পুনরায় হিসাব করলেও পরিশোধিত রেকর্ড পরিবর্তন হয় না।"
+
+msgid "Total for this month"
+msgstr "এই মাসের মোট"
+
+msgid "Print slip"
+msgstr "স্লিপ প্রিন্ট করুন"
+
+msgid "Mark paid"
+msgstr "পরিশোধিত হিসেবে চিহ্নিত করুন"
+
+msgid "No commission calculated for you yet."
+msgstr "আপনার জন্য এখনো কমিশন হিসাব করা হয়নি।"
+
+msgid "Nothing calculated for this month."
+msgstr "এই মাসের জন্য কিছু হিসাব করা হয়নি।"
+
+msgid "Commission is measured on the"
+msgstr "কমিশন হিসাব করা হয়"
+
+msgid "basis chosen in settings"
+msgstr "সেটিংসে নির্বাচিত ভিত্তিতে"
+
+msgid "company's chosen basis (sale amount or amount collected)"
+msgstr "কোম্পানির নির্বাচিত ভিত্তিতে (বিক্রয়ের পরিমাণ বা আদায়কৃত অর্থ)"
+
+msgid "Only approved sales count."
+msgstr "শুধু অনুমোদিত বিক্রয় গণনা করা হয়।"
+
+msgid "Attendance records"
+msgstr "উপস্থিতির রেকর্ড"
+
+msgid "Back"
+msgstr "ফিরে যান"
+
+msgid "Hours"
+msgstr "ঘণ্টা"
+
+msgid "Late"
+msgstr "দেরি"
+
+msgid "Forgot checkout"
+msgstr "চেক-আউট করতে ভুলেছেন"
+
+msgid "Present"
+msgstr "উপস্থিত"
+
+msgid "No attendance records for this date."
+msgstr "এই তারিখে উপস্থিতির কোনো রেকর্ড নেই।"
+
+msgid "Leave requests"
+msgstr "ছুটির আবেদন"
+
+msgid "Request leave"
+msgstr "ছুটির আবেদন করুন"
+
+msgid "Dates"
+msgstr "তারিখসমূহ"
+
+msgid "Review"
+msgstr "পর্যালোচনা"
+
+msgid "Reason if rejecting"
+msgstr "প্রত্যাখ্যান করলে কারণ"
+
+msgid "No leave requests."
+msgstr "কোনো ছুটির আবেদন নেই।"
+
+msgid "Submit request"
+msgstr "আবেদন জমা দিন"
+
+msgid "Attendance settings"
+msgstr "উপস্থিতির সেটিংস"
+
+msgid "Employees are marked late after the configured work start plus the grace period."
+msgstr "নির্ধারিত কর্মশুরুর সময় ও অতিরিক্ত সময় পেরিয়ে গেলে কর্মীকে দেরিতে উপস্থিত হিসেবে চিহ্নিত করা হয়।"
+
+msgid "Save settings"
+msgstr "সেটিংস সংরক্ষণ করুন"
+
+msgid "Today's status"
+msgstr "আজকের অবস্থা"
+
+msgid "Checked in"
+msgstr "চেক-ইন করেছেন"
+
+msgid "No attendance recorded today."
+msgstr "আজকের উপস্থিতি নথিভুক্ত হয়নি।"
+
+msgid "Your location is required. Attendance times are recorded by the server."
+msgstr "আপনার অবস্থান আবশ্যক। উপস্থিতির সময় সার্ভার নথিভুক্ত করে।"
+
+msgid "Team attendance"
+msgstr "দলের উপস্থিতি"
+
+msgid "Export monthly attendance"
+msgstr "মাসিক উপস্থিতি রপ্তানি করুন"
+
+msgid "Getting your location..."
+msgstr "আপনার অবস্থান খোঁজা হচ্ছে..."
+
+msgid "Retry"
+msgstr "আবার চেষ্টা করুন"
+
+msgid "Check-in time is recorded by the server. Location requires HTTPS (or localhost) and your permission."
+msgstr "চেক-ইনের সময় সার্ভার নথিভুক্ত করে। অবস্থানের জন্য HTTPS (অথবা localhost) এবং আপনার অনুমতি প্রয়োজন।"
+
+msgid "Attendance corrected and recorded in the audit log."
+msgstr "উপস্থিতির তথ্য সংশোধন করে অডিট লগে নথিভুক্ত করা হয়েছে।"
+
+msgid "You already have an attendance record for today."
+msgstr "আজকের জন্য আপনার উপস্থিতির রেকর্ড ইতিমধ্যে আছে।"
+
+msgid "Only today's open attendance can be checked out."
+msgstr "শুধুমাত্র আজকের অসমাপ্ত উপস্থিতি চেক-আউট করা যাবে।"
+
+msgid "This attendance record is already closed."
+msgstr "এই উপস্থিতির রেকর্ড ইতিমধ্যে বন্ধ করা হয়েছে।"
+
+msgid "Check-out time must be after check-in time."
+msgstr "চেক-আউটের সময় চেক-ইন সময়ের পরে হতে হবে।"
+
+msgid "Attendance settings saved."
+msgstr "উপস্থিতির সেটিংস সংরক্ষণ করা হয়েছে।"
+
+msgid "Leave request submitted."
+msgstr "ছুটির আবেদন জমা হয়েছে।"
+
+msgid "Leave decision saved."
+msgstr "ছুটির সিদ্ধান্ত সংরক্ষণ করা হয়েছে।"
+
+msgid "This leave request has already been reviewed."
+msgstr "এই ছুটির আবেদন ইতিমধ্যে পর্যালোচনা করা হয়েছে।"
+
+msgid "You have no notifications."
+msgstr "আপনার কোনো বিজ্ঞপ্তি নেই।"
+
+msgid "Mark all as read"
+msgstr "সবগুলো পঠিত হিসেবে চিহ্নিত করুন"
+
+msgid "Mark read"
+msgstr "পঠিত হিসেবে চিহ্নিত করুন"
+
+msgid "Notification pages"
+msgstr "বিজ্ঞপ্তির পৃষ্ঠা"
+
+msgid "Page"
+msgstr "পৃষ্ঠা"
+
+msgid "of"
+msgstr "এর মধ্যে"
+
+msgid "Attendance check-in"
+msgstr "উপস্থিতির চেক-ইন"
+
+msgid "Attendance check-ins"
+msgstr "উপস্থিতির চেক-ইনসমূহ"
+
+msgid "No visits in this period."
+msgstr "এই সময়ে কোনো ভিজিট নেই।"
+
+msgid "visit(s)"
+msgstr "টি ভিজিট"
+
+msgid "far from client"
+msgstr "গ্রাহকের অবস্থান থেকে দূরে"
+
+msgid "(open)"
+msgstr "(চলমান)"
+
+msgid "Visit map"
+msgstr "ভিজিট মানচিত্র"
+
+msgid "Back to visits"
+msgstr "ভিজিটে ফিরে যান"
+
+msgid "Coverage by district"
+msgstr "জেলাভিত্তিক কভারেজ"
+
+msgid "Division"
+msgstr "বিভাগ"
+
+msgid "District"
+msgstr "জেলা"
+
+msgid "Visits in this period"
+msgstr "এই সময়ের ভিজিট"
+
+msgid "No visits"
+msgstr "কোনো ভিজিট নেই"
+
+msgid "Returned"
+msgstr "ফেরত পাঠানো হয়েছে"
+
+msgid "hours"
+msgstr "ঘণ্টা"
+
+msgid "Manager's comment"
+msgstr "ম্যানেজারের মন্তব্য"
+
+msgid "Visits (added automatically)"
+msgstr "ভিজিট (স্বয়ংক্রিয়ভাবে যুক্ত)"
+
+msgid "Save draft"
+msgstr "খসড়া সংরক্ষণ করুন"
+
+msgid "Submit report"
+msgstr "প্রতিবেদন জমা দিন"
+
+msgid "Submitting on a later day marks the report as late. You can edit reports up to 7 days back."
+msgstr "পরবর্তী দিনে জমা দিলে প্রতিবেদনটি দেরিতে জমা হিসেবে চিহ্নিত হবে। গত ৭ দিন পর্যন্ত প্রতিবেদন সম্পাদনা করা যাবে।"
+
+msgid "Comment (required if returning)"
+msgstr "মন্তব্য (ফেরত পাঠালে আবশ্যক)"
+
+msgid "Return for changes"
+msgstr "সংশোধনের জন্য ফেরত পাঠান"
+
+msgid "Set up two-factor login"
+msgstr "দুই-ধাপ লগইন চালু করুন"
+
+msgid "Scan this QR code with an authenticator app, then enter its current six-digit code."
+msgstr "এই QR কোডটি অথেনটিকেটর অ্যাপ দিয়ে স্ক্যান করুন, তারপর বর্তমান ছয় সংখ্যার কোডটি লিখুন।"
+
+msgid "Authenticator setup QR code"
+msgstr "অথেনটিকেটর সেটআপ QR কোড"
+
+msgid "Manual setup key"
+msgstr "ম্যানুয়াল সেটআপ কী"
+
+msgid "Verify and enable"
+msgstr "যাচাই করে চালু করুন"
+
+msgid "Two-factor verification"
+msgstr "দুই-ধাপ যাচাইকরণ"
+
+msgid "Enter the six-digit authenticator code or an unused recovery code."
+msgstr "ছয় সংখ্যার অথেনটিকেটর কোড অথবা অব্যবহৃত পুনরুদ্ধার কোড লিখুন।"
+
+msgid "Verify"
+msgstr "যাচাই করুন"
+
+msgid "Authenticator enabled"
+msgstr "অথেনটিকেটর চালু আছে"
+
+msgid "Disable two-factor login"
+msgstr "দুই-ধাপ লগইন বন্ধ করুন"
+
+msgid "Set up authenticator"
+msgstr "অথেনটিকেটর সেটআপ করুন"
+
+msgid "Too many attempts. Try again later."
+msgstr "অনেকবার চেষ্টা করা হয়েছে। পরে আবার চেষ্টা করুন।"
+
+msgid "Enter a valid Bangladesh mobile number (01XXXXXXXXX)."
+msgstr "বাংলাদেশের সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)।"
+
+msgid "This phone number is already used."
+msgstr "এই ফোন নম্বরটি ইতিমধ্যে ব্যবহৃত হয়েছে।"
+
+msgid "Password must contain at least one letter."
+msgstr "পাসওয়ার্ডে অন্তত একটি অক্ষর থাকতে হবে।"
+
+msgid "Password must contain at least one digit."
+msgstr "পাসওয়ার্ডে অন্তত একটি সংখ্যা থাকতে হবে।"
+
+msgid "Preferences saved."
+msgstr "পছন্দের সেটিংস সংরক্ষণ করা হয়েছে।"
+
+msgid "Saved."
+msgstr "সংরক্ষণ করা হয়েছে।"
+
+msgid "activated"
+msgstr "সক্রিয় করা হয়েছে"
+
+msgid "deactivated"
+msgstr "নিষ্ক্রিয় করা হয়েছে"
+
+msgid "Login unlocked for %(username)s."
+msgstr "%(username)s-এর লগইন লক তুলে নেওয়া হয়েছে।"
+
+msgid "Email"
+msgstr "ইমেইল"
+
+msgid "NID"
+msgstr "জাতীয় পরিচয়পত্র"
+
+msgid "Joined"
+msgstr "যোগদানের তারিখ"
+
+msgid "Preferences"
+msgstr "পছন্দের সেটিংস"
+
+msgid "Save preferences"
+msgstr "পছন্দের সেটিংস সংরক্ষণ করুন"
+
+msgid "Two-factor login"
+msgstr "দুই-ধাপ লগইন"
+
+msgid "Save your recovery codes"
+msgstr "আপনার পুনরুদ্ধার কোডগুলো সংরক্ষণ করুন"
+
+msgid "Each code can be used once. This list will not be shown again."
+msgstr "প্রতিটি কোড একবার ব্যবহার করা যাবে। এই তালিকা আর দেখানো হবে না।"
+
+msgid "Continue"
+msgstr "চালিয়ে যান"
+
+msgid "Save policy"
+msgstr "নীতি সংরক্ষণ করুন"
+
+msgid "Reset a user's authenticator"
+msgstr "একজন ব্যবহারকারীর অথেনটিকেটর রিসেট করুন"
+
+msgid "Two-factor"
+msgstr "দুই-ধাপ যাচাইকরণ"
+
+msgid "Enabled"
+msgstr "চালু"
+
+msgid "Not set up"
+msgstr "সেটআপ করা হয়নি"
+
+msgid "Reset"
+msgstr "রিসেট"
+
+msgid "Checked in at"
+msgstr "চেক-ইন করেছেন"
+
+msgid "Correct attendance"
+msgstr "উপস্থিতি সংশোধন করুন"
+
+msgid "Manager corrections are audited. GPS coordinates cannot be edited."
+msgstr "ম্যানেজারের সংশোধন অডিট করা হয়। GPS স্থানাঙ্ক সম্পাদনা করা যাবে না।"
+
+msgid "Save correction"
+msgstr "সংশোধন সংরক্ষণ করুন"
+
+msgid "Settings"
+msgstr "সেটিংস"
+
+msgid "Absent"
+msgstr "অনুপস্থিত"
+
+msgid "Correct record"
+msgstr "রেকর্ড সংশোধন করুন"
+
+msgid "Hours worked"
+msgstr "কাজের ঘণ্টা"
+
+msgid "Corrected by"
+msgstr "সংশোধন করেছেন"
+
+msgid "Correction reason"
+msgstr "সংশোধনের কারণ"
+
+msgid "Commission slip"
+msgstr "কমিশন স্লিপ"
+
+msgid "Commission statement"
+msgstr "কমিশন বিবরণী"
+
+msgid "Sales base"
+msgstr "বিক্রয়ের ভিত্তি"
+
+msgid "Target"
+msgstr "লক্ষ্যমাত্রা"
+
+msgid "Achievement"
+msgstr "অর্জন"
+
+msgid "Rate"
+msgstr "হার"
+
+msgid "Personal commission"
+msgstr "ব্যক্তিগত কমিশন"
+
+msgid "Team base"
+msgstr "দলের ভিত্তি"
+
+msgid "Override"
+msgstr "ওভাররাইড"
+
+msgid "Total"
+msgstr "মোট"
+
+msgid "Print / Save as PDF"
+msgstr "প্রিন্ট / PDF হিসেবে সংরক্ষণ"
+
+msgid "Two-factor login disabled."
+msgstr "দুই-ধাপ লগইন বন্ধ করা হয়েছে।"
+
+msgid "Two-factor policy saved."
+msgstr "দুই-ধাপ যাচাইকরণ নীতি সংরক্ষণ করা হয়েছে।"
+
+msgid "Two-factor login reset for %(name)s."
+msgstr "%(name)s-এর দুই-ধাপ লগইন রিসেট করা হয়েছে।"
+
+msgid "Initial password (min 8 characters). The user can change it."
+msgstr "প্রাথমিক পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)। ব্যবহারকারী পরে এটি পরিবর্তন করতে পারবেন।"
+
+msgid "First name"
+msgstr "নামের প্রথম অংশ"
+
+msgid "Last name"
+msgstr "নামের শেষ অংশ"
+
+msgid "Joining date"
+msgstr "যোগদানের তারিখ"
+
+msgid "Profile photo"
+msgstr "প্রোফাইল ছবি"
+
+msgid "Upazila"
+msgstr "উপজেলা"
+
+msgid "This person cannot be the manager for the chosen role."
+msgstr "নির্বাচিত ভূমিকার জন্য এই ব্যক্তি ম্যানেজার হতে পারবেন না।"
+
+msgid "Division is required for this role."
+msgstr "এই ভূমিকার জন্য বিভাগ আবশ্যক।"
+
+msgid "District is required for this role."
+msgstr "এই ভূমিকার জন্য জেলা আবশ্যক।"
+
+msgid "Upazila is required for this role."
+msgstr "এই ভূমিকার জন্য উপজেলা আবশ্যক।"
+
+msgid "The area must be inside the manager's division."
+msgstr "এলাকাটি ম্যানেজারের বিভাগের মধ্যে হতে হবে।"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "SMS notifications enabled"
+msgstr "SMS বিজ্ঞপ্তি চালু"
+
+msgid "Authenticator or recovery code"
+msgstr "অথেনটিকেটর বা পুনরুদ্ধার কোড"
+
+msgid "Roles required to use two-factor login"
+msgstr "যেসব ভূমিকার জন্য দুই-ধাপ লগইন আবশ্যক"
+
+msgid "English"
+msgstr "ইংরেজি"
+
+msgid "%(name)s (%(role)s) created."
+msgstr "%(name)s (%(role)s) তৈরি করা হয়েছে।"
+
+msgid "Add team member"
+msgstr "দলের সদস্য যোগ করুন"
+
+msgid "Edit %(name)s"
+msgstr "%(name)s সম্পাদনা করুন"
+
+msgid "%(name)s %(action)s."
+msgstr "%(name)s %(action)s।"
+
+msgid "The location is outside Bangladesh and cannot be accepted."
+msgstr "অবস্থানটি বাংলাদেশের বাইরে, তাই গ্রহণ করা যাবে না।"
+
+msgid "A reason is required."
+msgstr "কারণ আবশ্যক।"
+
+msgid "Corrected check-in must remain on the attendance date."
+msgstr "সংশোধিত চেক-ইনের তারিখ উপস্থিতির তারিখেই থাকতে হবে।"
+
+msgid "Check-out must be after check-in."
+msgstr "চেক-আউট চেক-ইনের পরে হতে হবে।"
+
+msgid "Date from"
+msgstr "শুরুর তারিখ"
+
+msgid "Date to"
+msgstr "শেষের তারিখ"
+
+msgid "End date cannot be before start date."
+msgstr "শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।"
+
+msgid "Action"
+msgstr "করণীয়"
+
+msgid "Review note"
+msgstr "পর্যালোচনা নোট"
+
+msgid "A reason is required to reject leave."
+msgstr "ছুটি প্রত্যাখ্যান করতে কারণ আবশ্যক।"
+
+msgid "Work start time"
+msgstr "কাজ শুরুর সময়"
+
+msgid "Late grace period (minutes)"
+msgstr "দেরির অতিরিক্ত সময় (মিনিট)"
+
+msgid "Late grace period cannot exceed 240 minutes."
+msgstr "দেরির অতিরিক্ত সময় ২৪০ মিনিটের বেশি হতে পারবে না।"
+
+msgid "Rejected"
+msgstr "প্রত্যাখ্যাত"
+
+msgid "Service interest"
+msgstr "আগ্রহের সেবা"
+
+msgid "This district is not in the chosen division."
+msgstr "এই জেলাটি নির্বাচিত বিভাগের অন্তর্ভুক্ত নয়।"
+
+msgid "This upazila is not in the chosen district."
+msgstr "এই উপজেলাটি নির্বাচিত জেলার অন্তর্ভুক্ত নয়।"
+
+msgid "Assigned to"
+msgstr "যাকে দেওয়া হয়েছে"
+
+msgid "Due date"
+msgstr "নির্ধারিত তারিখ"
+
+msgid "Due date cannot be in the past."
+msgstr "নির্ধারিত তারিখ অতীতের হতে পারে না।"
+
+msgid "This client is outside that person's team, so they could not visit it."
+msgstr "এই গ্রাহক ওই ব্যক্তির দলের আওতায় নেই, তাই তিনি ভিজিট করতে পারবেন না।"
+
+msgid "Sale amount (BDT)"
+msgstr "বিক্রয়ের পরিমাণ (টাকা)"
+
+msgid "Sale date"
+msgstr "বিক্রয়ের তারিখ"
+
+msgid "Amount must be more than zero."
+msgstr "পরিমাণ শূন্যের বেশি হতে হবে।"
+
+msgid "Sale date cannot be in the future."
+msgstr "বিক্রয়ের তারিখ ভবিষ্যতের হতে পারে না।"
+
+msgid "Commission basis"
+msgstr "কমিশনের ভিত্তি"
+
+msgid "Divisional Sales override %"
+msgstr "বিভাগীয় বিক্রয় ওভাররাইড %"
+
+msgid "Divisional Manager override %"
+msgstr "বিভাগীয় ম্যানেজার ওভাররাইড %"
+
+msgid "From target achievement %"
+msgstr "লক্ষ্যমাত্রা অর্জনের শুরু %"
+
+msgid "Commission rate %"
+msgstr "কমিশনের হার %"
+
+msgid "Rate must be between 0 and 100."
+msgstr "হার ০ থেকে ১০০-এর মধ্যে হতে হবে।"
+
+msgid "Cannot be negative."
+msgstr "ঋণাত্মক হতে পারে না।"
+
+msgid "Summary of the day"
+msgstr "দিনের সারসংক্ষেপ"
+
+msgid "Phone calls made"
+msgstr "ফোনকলের সংখ্যা"
+
+msgid "Other work (office, travel, training)"
+msgstr "অন্যান্য কাজ (অফিস, ভ্রমণ, প্রশিক্ষণ)"
+
+msgid "Location was not captured. Allow location access in your browser and press Retry."
+msgstr "অবস্থান পাওয়া যায়নি। ব্রাউজারে অবস্থানের অনুমতি দিয়ে আবার চেষ্টা করুন।"
+
+msgid "Enter a valid phone number."
+msgstr "সঠিক ফোন নম্বর লিখুন।"
+
+msgid "Follow-up date cannot be in the past."
+msgstr "ফলো-আপের তারিখ অতীতের হতে পারে না।"
+
+msgid "Username"
+msgstr "ব্যবহারকারীর নাম"
+
+msgid "IP address"
+msgstr "IP ঠিকানা"
+
+msgid "Failed attempts"
+msgstr "ব্যর্থ প্রচেষ্টা"
+
+msgid "Locked until"
+msgstr "যতক্ষণ লক থাকবে"
+
+msgid "Unlock"
+msgstr "লক খুলুন"
+
+msgid "No active login locks."
+msgstr "কোনো সক্রিয় লগইন লক নেই।"
+
+msgid "Schedule a follow-up"
+msgstr "ফলো-আপের সময় নির্ধারণ করুন"
+
+msgid "Commission rates and settings"
+msgstr "কমিশনের হার ও সেটিংস"
+
+msgid "General"
+msgstr "সাধারণ"
+
+msgid "Managers earn the override % on the whole base of everyone below them."
+msgstr "ম্যানেজাররা অধীনস্থ সবার মোট ভিত্তির ওপর ওভাররাইড কমিশন পান।"
+
+msgid "Commission slabs (same for all sales roles)"
+msgstr "কমিশনের স্তর (সব বিক্রয় ভূমিকার জন্য একই)"
+
+msgid "When target achievement is at least"
+msgstr "লক্ষ্যমাত্রা অর্জন অন্তত"
+
+msgid "Rate on the whole sales base"
+msgstr "মোট বিক্রয় ভিত্তির ওপর হার"
+
+msgid "Delete"
+msgstr "মুছুন"
+
+msgid "No slabs - everyone earns 0%."
+msgstr "কোনো স্তর নেই — সবাই ০% পাবেন।"
+
+msgid "Add slab"
+msgstr "স্তর যোগ করুন"
+
+msgid "Example: a slab at 0% earning 3% and a slab at 100% earning 5%. Someone at 120% of target earns 5% on all their sales. Anyone without a revenue target is paid the 0% slab. Changes apply when you recalculate a month."
+msgstr "উদাহরণ: ০% অর্জনে ৩% এবং ১০০% অর্জনে ৫%। লক্ষ্যমাত্রার ১২০% অর্জনকারী সব বিক্রয়ের ওপর ৫% পাবেন। আয়ের লক্ষ্যমাত্রা না থাকলে ০% স্তর প্রযোজ্য। মাস পুনরায় হিসাব করলে পরিবর্তন কার্যকর হবে।"
+
+msgid "Record a sale"
+msgstr "বিক্রয় নথিভুক্ত করুন"
+
+msgid "Submit for approval"
+msgstr "অনুমোদনের জন্য জমা দিন"
+
+msgid "Check-in time is recorded by the server. Location needs HTTPS (or localhost) and your permission."
+msgstr "চেক-ইনের সময় সার্ভার নথিভুক্ত করে। অবস্থানের জন্য HTTPS (অথবা localhost) এবং আপনার অনুমতি প্রয়োজন।"
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "Invalid code. Try again."
+msgstr "কোডটি সঠিক নয়। আবার চেষ্টা করুন।"
+
+msgid "No attendance time was changed."
+msgstr "উপস্থিতির কোনো সময় পরিবর্তন করা হয়নি।"
+
+msgid "Client added. You can now add contact persons."
+msgstr "গ্রাহক যোগ করা হয়েছে। এখন যোগাযোগের ব্যক্তি যোগ করতে পারেন।"
+
+msgid "Client updated."
+msgstr "গ্রাহকের তথ্য হালনাগাদ করা হয়েছে।"
+
+msgid "Contact person added."
+msgstr "যোগাযোগের ব্যক্তি যোগ করা হয়েছে।"
+
+msgid "Contact not saved: %(errors)s"
+msgstr "যোগাযোগের তথ্য সংরক্ষণ হয়নি: %(errors)s"
+
+msgid "Follow-up scheduled for %(name)s."
+msgstr "%(name)s-এর জন্য ফলো-আপ নির্ধারণ করা হয়েছে।"
+
+msgid "Follow-up marked done."
+msgstr "ফলো-আপ সম্পন্ন হিসেবে চিহ্নিত হয়েছে।"
+
+msgid "Follow-up cancelled."
+msgstr "ফলো-আপ বাতিল করা হয়েছে।"
+
+msgid "Sale submitted. It counts after your manager approves it."
+msgstr "বিক্রয় জমা হয়েছে। ম্যানেজার অনুমোদনের পর এটি গণনায় আসবে।"
+
+msgid "Commission for that month is already paid, so this sale can no longer change."
+msgstr "ওই মাসের কমিশন ইতিমধ্যে পরিশোধ করা হয়েছে, তাই এই বিক্রয় আর পরিবর্তন করা যাবে না।"
+
+msgid "Sale approved."
+msgstr "বিক্রয় অনুমোদিত হয়েছে।"
+
+msgid "Please give a reason for rejecting."
+msgstr "প্রত্যাখ্যানের কারণ দিন।"
+
+msgid "Sale rejected."
+msgstr "বিক্রয় প্রত্যাখ্যান করা হয়েছে।"
+
+msgid "Collected amount must be between 0 and the sale amount, on an approved sale."
+msgstr "অনুমোদিত বিক্রয়ের আদায়কৃত পরিমাণ ০ থেকে বিক্রয়ের মোট পরিমাণের মধ্যে হতে হবে।"
+
+msgid "Collected amount updated."
+msgstr "আদায়কৃত পরিমাণ হালনাগাদ করা হয়েছে।"
+
+msgid "%(count)s target value(s) saved."
+msgstr "%(count)sটি লক্ষ্যমাত্রার মান সংরক্ষণ করা হয়েছে।"
+
+msgid "Commission calculated for %(ym)s: %(count)s record(s). Paid records were left unchanged."
+msgstr "%(ym)s-এর জন্য %(count)sটি কমিশন রেকর্ড হিসাব করা হয়েছে। পরিশোধিত রেকর্ড অপরিবর্তিত রাখা হয়েছে।"
+
+msgid "Marked paid: %(name)s."
+msgstr "পরিশোধিত হিসেবে চিহ্নিত: %(name)s।"
+
+msgid "%(count)s record(s) marked paid for %(ym)s."
+msgstr "%(ym)s-এর %(count)sটি রেকর্ড পরিশোধিত হিসেবে চিহ্নিত হয়েছে।"
+
+msgid "Settings saved. Recalculate a month to apply them."
+msgstr "সেটিংস সংরক্ষিত হয়েছে। কার্যকর করতে মাসটি পুনরায় হিসাব করুন।"
+
+msgid "Slab added. Recalculate a month to apply it."
+msgstr "কমিশন স্তর যোগ হয়েছে। কার্যকর করতে মাসটি পুনরায় হিসাব করুন।"
+
+msgid "Write a short summary before submitting."
+msgstr "জমা দেওয়ার আগে সংক্ষিপ্ত সারসংক্ষেপ লিখুন।"
+
+msgid "You still have an open visit on this day. Check out first."
+msgstr "এই দিনে আপনার একটি চলমান ভিজিট আছে। আগে চেক-আউট করুন।"
+
+msgid "Report submitted."
+msgstr "প্রতিবেদন জমা হয়েছে।"
+
+msgid " (marked late)"
+msgstr " (দেরিতে জমা হিসেবে চিহ্নিত)"
+
+msgid "Draft saved."
+msgstr "খসড়া সংরক্ষণ করা হয়েছে।"
+
+msgid "This report is not waiting for review."
+msgstr "এই প্রতিবেদনটি পর্যালোচনার অপেক্ষায় নেই।"
+
+msgid "Please write a comment explaining what to change."
+msgstr "কী পরিবর্তন করতে হবে তা ব্যাখ্যা করে মন্তব্য লিখুন।"
+
+msgid "Report approved."
+msgstr "প্রতিবেদন অনুমোদিত হয়েছে।"
+
+msgid "Report returned to the sender."
+msgstr "প্রতিবেদনটি প্রেরকের কাছে ফেরত পাঠানো হয়েছে।"
+
+msgid "%(count)s photo(s) saved."
+msgstr "%(count)sটি ছবি সংরক্ষণ করা হয়েছে।"
+
+msgid "%(count)s file(s) skipped (not an image, over 10 MB, or more than %(max)s photos)."
+msgstr "%(count)sটি ফাইল বাদ দেওয়া হয়েছে (ছবি নয়, ১০ MB-এর বেশি, অথবা %(max)sটির বেশি ছবি)।"
+
+msgid "Please check out of your open visit first."
+msgstr "আগে আপনার চলমান ভিজিট থেকে চেক-আউট করুন।"
+
+msgid "Checked in. Add photos during the visit and check out when you finish."
+msgstr "চেক-ইন সম্পন্ন। ভিজিটের সময় ছবি যোগ করুন এবং শেষ হলে চেক-আউট করুন।"
+
+msgid "Visit completed."
+msgstr "ভিজিট সম্পন্ন হয়েছে।"
+
+msgid "Nothing was changed."
+msgstr "কোনো পরিবর্তন করা হয়নি।"
+
+msgid "Visit corrected. The change and your reason are recorded."
+msgstr "ভিজিট সংশোধন করা হয়েছে। পরিবর্তন ও কারণ নথিভুক্ত হয়েছে।"
+
+msgid "Super Admin"
+msgstr "সুপার অ্যাডমিন"
+
+msgid "Divisional Manager"
+msgstr "বিভাগীয় ম্যানেজার"
+
+msgid "Divisional Sales"
+msgstr "বিভাগীয় বিক্রয়"
+
+msgid "District Sales"
+msgstr "জেলা বিক্রয়"
+
+msgid "Upazila Sales"
+msgstr "উপজেলা বিক্রয়"
+
+msgid "Business / company"
+msgstr "ব্যবসা / কোম্পানি"
+
+msgid "Shop / retail"
+msgstr "দোকান / খুচরা বিক্রয়"
+
+msgid "Individual"
+msgstr "ব্যক্তি"
+
+msgid "Government"
+msgstr "সরকার"
+
+msgid "NGO / school / hospital"
+msgstr "এনজিও / স্কুল / হাসপাতাল"
+
+msgid "Other"
+msgstr "অন্যান্য"
+
+msgid "New"
+msgstr "নতুন"
+
+msgid "Contacted"
+msgstr "যোগাযোগ করা হয়েছে"
+
+msgid "Demo"
+msgstr "ডেমো"
+
+msgid "Negotiation"
+msgstr "আলোচনা"
+
+msgid "Won"
+msgstr "জয়ী"
+
+msgid "Lost"
+msgstr "হারানো"
+
+msgid "Pending"
+msgstr "অপেক্ষমাণ"
+
+msgid "Cancelled"
+msgstr "বাতিল"
+
+msgid "Draft"
+msgstr "খসড়া"
+
+msgid "Submitted"
+msgstr "জমা দেওয়া হয়েছে"
+
+msgid "Approved"
+msgstr "অনুমোদিত"
+
+msgid "Returned for changes"
+msgstr "সংশোধনের জন্য ফেরত"
+
+msgid "Completed visits"
+msgstr "সম্পন্ন ভিজিট"
+
+msgid "New clients"
+msgstr "নতুন গ্রাহক"
+
+msgid "Deals won"
+msgstr "সম্পন্ন চুক্তি"
+
+msgid "Revenue (BDT)"
+msgstr "আয় (টাকা)"
+
+msgid "Waiting for approval"
+msgstr "অনুমোদনের অপেক্ষায়"
+
+msgid "Sale amount"
+msgstr "বিক্রয়ের পরিমাণ"
+
+msgid "Amount collected"
+msgstr "আদায়কৃত অর্থ"
+
+msgid "Calculated"
+msgstr "হিসাব করা হয়েছে"
+
+msgid "Paid"
+msgstr "পরিশোধিত"
+
+msgid "Casual"
+msgstr "নৈমিত্তিক"
+
+msgid "Sick"
+msgstr "অসুস্থতাজনিত"
+
+msgid "Leave request approved"
+msgstr "ছুটির আবেদন অনুমোদিত"
+
+msgid "Your leave request has been approved."
+msgstr "আপনার ছুটির আবেদন অনুমোদিত হয়েছে।"
+
+msgid "Leave request rejected"
+msgstr "ছুটির আবেদন প্রত্যাখ্যাত"
+
+msgid "Your leave request was rejected."
+msgstr "আপনার ছুটির আবেদন প্রত্যাখ্যান করা হয়েছে।"
+
+msgid "Sale approved"
+msgstr "বিক্রয় অনুমোদিত"
+
+msgid "Your sale has been approved."
+msgstr "আপনার বিক্রয় অনুমোদিত হয়েছে।"
+
+msgid "Sale rejected"
+msgstr "বিক্রয় প্রত্যাখ্যাত"
+
+msgid "Your sale was rejected. Please review the decision."
+msgstr "আপনার বিক্রয় প্রত্যাখ্যান করা হয়েছে। সিদ্ধান্তটি পর্যালোচনা করুন।"
+
+msgid "Report returned for changes"
+msgstr "প্রতিবেদন সংশোধনের জন্য ফেরত"
+
+msgid "Your report was returned. Please review it and make the requested changes."
+msgstr "আপনার প্রতিবেদন ফেরত পাঠানো হয়েছে। পর্যালোচনা করে অনুরোধ করা সংশোধন করুন।"
+
+msgid "New follow-up assigned"
+msgstr "নতুন ফলো-আপ নির্ধারণ করা হয়েছে"
+
+msgid "A follow-up has been assigned to you, due %(date)s."
+msgstr "আপনাকে %(date)s তারিখের জন্য একটি ফলো-আপ দেওয়া হয়েছে।"
+

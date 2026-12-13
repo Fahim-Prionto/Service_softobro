@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{{ r.user.display_name }} - {{ r.date|date:"D, d M Y" }}</h2>
+<span><span class="tag {% if r.status == 'APPROVED' %}ok{% elif r.status == 'RETURNED' %}off{% else %}warn{% endif %}">{{ r.get_status_display }}</span>
+{% if r.is_late %}<span class="tag off">Late</span>{% endif %}</span></div>
+<div class="card"><table class="kv">
+<tr><th>Role</th><td>{{ r.user.get_role_display }} - {{ r.user.area_display }}</td></tr>
+<tr><th>Summary</th><td>{{ r.summary|linebreaksbr }}</td></tr>
+<tr><th>Calls made</th><td>{{ r.calls_made }}</td></tr>
+<tr><th>Other work</th><td>{{ r.other_work|default:"-"|linebreaksbr }}</td></tr>
+{% if r.submitted_at %}<tr><th>Submitted</th><td>{{ r.submitted_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
+{% if r.reviewed_by %}<tr><th>Reviewed by</th><td>{{ r.reviewed_by.display_name }}, {{ r.reviewed_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
+{% if r.manager_comment %}<tr><th>Manager's comment</th><td>{{ r.manager_comment|linebreaksbr }}</td></tr>{% endif %}
+</table>{% if mine and r.is_editable %}<p><a class="btn" href="{% url 'report_edit' r.date|date:'Y-m-d' %}">Edit report</a></p>{% endif %}</div>
+<div class="card"><b>{% trans "Attendance" %}:</b> {% trans attendance.status %}
+{% if attendance.record %} · {{ attendance.record.check_in_at|date:"h:i A" }} – {{ attendance.record.check_out_at|date:"h:i A"|default:"—" }}
+{% if attendance.hours_worked %} · {{ attendance.hours_worked }} {% trans "hours" %}{% endif %}
+{% if attendance.late %} · <span class="tag off">{% trans "Late" %}</span>{% endif %}{% endif %}</div>
+<h3>{% trans "Visits" %}</h3>{% include "reports/_visits.html" %}
+{% if can_review %}<form method="post" action="{% url 'report_review' r.pk %}" class="card narrow">{% csrf_token %}
+<div class="field"><label>{% trans "Comment (required if returning)" %}</label><textarea name="comment" rows="3"></textarea></div>
+<button class="btn" name="action" value="approve">{% trans "Approve" %}</button>
+<button class="btn light" name="action" value="return">{% trans "Return for changes" %}</button></form>{% endif %}
+{% endblock %}

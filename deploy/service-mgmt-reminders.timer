@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Service Management reminders at 08:00 and 18:00 Asia/Dhaka
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+OnCalendar=*-*-* 18:00:00
+Persistent=true
+Unit=service-mgmt-reminders.service
+
+[Install]
+WantedBy=timers.target

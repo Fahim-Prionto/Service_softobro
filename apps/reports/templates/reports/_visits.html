@@ -1,0 +1,5 @@
+{% load i18n %}<div class="card scroll"><table class="grid"><tr><th>{% trans "Time" %}</th><th>{% trans "Client" %}</th><th>{% trans "Purpose" %}</th><th>{% trans "Person met" %}</th><th>{% trans "Outcome" %}</th></tr>
+{% for v in visits %}<tr><td><a href="{% url 'visit_detail' v.pk %}">{{ v.check_in_at|date:"h:i A" }}{% if v.check_out_at %} - {{ v.check_out_at|date:"h:i A" }}{% endif %}</a></td>
+<td>{{ v.client.name }}</td><td>{{ v.purpose }}</td><td>{{ v.met_person_name }}</td>
+<td>{% if v.is_open %}<span class="tag warn">{% trans "Open" %}</span>{% else %}{{ v.outcome }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">{% trans "No visits on this day." %}</td></tr>{% endfor %}</table></div>

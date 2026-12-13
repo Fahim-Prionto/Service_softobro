@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{% trans "Daily report" %} - {{ r.date|date:"D, d M Y" }} {% if r.status == 'RETURNED' %}<span class="tag off">{% trans "Returned" %}</span>{% endif %}</h2>
+<div class="card"><b>{% trans "Attendance" %}:</b> {% trans attendance.status %}
+{% if attendance.record %} · {{ attendance.record.check_in_at|date:"h:i A" }} – {{ attendance.record.check_out_at|date:"h:i A"|default:"—" }}
+{% if attendance.hours_worked %} · {{ attendance.hours_worked }} {% trans "hours" %}{% endif %}
+{% if attendance.late %} · <span class="tag off">{% trans "Late" %}</span>{% endif %}{% endif %}</div>
+{% if r.status == 'RETURNED' %}<div class="msg error"><b>{% trans "Manager's comment" %}:</b> {{ r.manager_comment }}</div>{% endif %}
+<h3>{% trans "Visits (added automatically)" %}</h3>{% include "reports/_visits.html" %}
+<form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
+<button class="btn light" name="action" value="save">{% trans "Save draft" %}</button>
+<button class="btn" name="action" value="submit">{% trans "Submit report" %}</button></form>
+<p class="muted">{% trans "Submitting on a later day marks the report as late. You can edit reports up to 7 days back." %}</p>
+{% endblock %}

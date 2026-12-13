@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Service Management backup nightly
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=service-mgmt-backup.service
+
+[Install]
+WantedBy=timers.target

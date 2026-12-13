@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Request leave" %}</h2>
+<form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
+<button class="btn">{% trans "Submit request" %}</button></form>
+{% endblock %}

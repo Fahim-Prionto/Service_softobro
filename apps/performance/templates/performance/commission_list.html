@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{% trans "Commission" %}</h2><span>{% include "_export_btn.html" %} {% if is_admin %}<a class="btn light" href="{% url 'commission_settings' %}">{% trans "Rates and settings" %}</a>{% endif %}</span></div>
+{% if has_team %}<p class="tabs"><a class="{% if scope == 'mine' %}on{% endif %}" href="?scope=mine">{% trans "Mine" %}</a><a class="{% if scope == 'team' %}on{% endif %}" href="?scope=team&ym={{ ym }}">{% trans "My team" %}</a></p>{% endif %}
+{% if scope == 'team' %}<form class="filters" method="get"><input type="hidden" name="scope" value="team"><input type="month" name="ym" value="{{ ym }}"><button class="btn">{% trans "Show" %}</button></form>
+{% if is_admin %}<div class="card"><form method="post" action="{% url 'commission_calculate' %}" class="inline">{% csrf_token %}<input type="hidden" name="ym" value="{{ ym }}"><button class="btn">{% trans "Calculate / recalculate" %} {{ ym }}</button></form>
+<form method="post" action="{% url 'commission_paid_all' %}" class="inline">{% csrf_token %}<input type="hidden" name="ym" value="{{ ym }}"><button class="btn light">{% trans "Mark all as paid" %} {{ ym }}</button></form>
+<small class="muted"> {% trans "Paid records are never changed by recalculation." %}</small></div>{% endif %}
+<p class="muted">{% trans "Total for this month" %}: <b>{{ total|floatformat:2 }}</b> BDT</p>{% endif %}
+<div class="card scroll"><table class="grid"><tr><th>Month</th>{% if scope == 'team' %}<th>Name</th>{% endif %}<th>Sales base</th><th>Target</th><th>Achieved</th><th>Rate</th><th>Personal</th><th>Team base</th><th>Override</th><th>Total</th><th>Status</th><th></th></tr>
+{% for r in page %}<tr><td>{{ r.year }}-{{ r.month|stringformat:"02d" }}</td>{% if scope == 'team' %}<td>{{ r.user.display_name }}<br><small>{{ r.user.get_role_display }}</small></td>{% endif %}
+<td>{{ r.personal_base|floatformat:2 }}</td><td>{{ r.revenue_target|default_if_none:"-"|floatformat:2 }}</td><td>{% if r.achievement_pct is not None %}{{ r.achievement_pct|floatformat:0 }}%{% else %}-{% endif %}</td>
+<td>{{ r.personal_rate|floatformat:"-2" }}%</td><td>{{ r.personal_commission|floatformat:2 }}</td>
+<td>{{ r.team_base|floatformat:2 }}</td><td>{{ r.override_commission|floatformat:2 }} <small>({{ r.override_rate|floatformat:"-2" }}%)</small></td>
+<td><b>{{ r.total|floatformat:2 }}</b></td><td><span class="tag {% if r.status == 'PAID' %}ok{% endif %}">{{ r.get_status_display }}</span></td>
+<td><a href="{% url 'commission_slip' r.pk %}">{% trans "Print slip" %}</a>{% if is_admin and r.status == 'CALCULATED' %}<form method="post" action="{% url 'commission_paid' r.pk %}" class="inline">{% csrf_token %}<button class="link">{% trans "Mark paid" %}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="12" class="muted">{% if scope == 'mine' %}{% trans "No commission calculated for you yet." %}{% else %}{% trans "Nothing calculated for this month." %}{% endif %}</td></tr>{% endfor %}</table></div>
+<p class="muted">{% trans "Commission is measured on the" %} {% if is_admin %}{% trans "basis chosen in settings" %}{% else %}{% trans "company's chosen basis (sale amount or amount collected)" %}{% endif %}. {% trans "Only approved sales count." %}</p>
+<p class="pager">{% if page.has_previous %}<a href="?scope={{ scope }}&ym={{ ym }}&page={{ page.previous_page_number }}">Prev</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?scope={{ scope }}&ym={{ ym }}&page={{ page.next_page_number }}">Next</a>{% endif %}</p>
+{% endblock %}

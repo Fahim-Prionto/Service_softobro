@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{{ c.name }} <span class="tag">{{ c.get_status_display }}</span></h2>
+<span><a class="btn" href="{% url 'visit_start' %}?client={{ c.pk }}">{% trans "Start visit" %}</a>
+<a class="btn light" href="{% url 'followup_create' %}?client={{ c.pk }}">{% trans "Add follow-up" %}</a>
+{% if editable %} <a class="btn light" href="{% url 'client_edit' c.pk %}">{% trans "Edit" %}</a>{% endif %}</span></div>
+<div class="card"><table class="kv">
+<tr><th>{% trans "Type" %}</th><td>{{ c.get_client_type_display }}</td></tr>
+<tr><th>{% trans "Phone" %}</th><td>{{ c.phone|default:"-" }}</td></tr>
+<tr><th>{% trans "Area" %}</th><td>{{ c.area_display }}</td></tr>
+<tr><th>{% trans "Address" %}</th><td>{{ c.address|default:"-" }}</td></tr>
+<tr><th>{% trans "Interested in" %}</th><td>{{ c.service_interest|default:"-" }}</td></tr>
+<tr><th>{% trans "Owner" %}</th><td>{{ c.owner.display_name }}</td></tr>
+{% if c.lat %}<tr><th>{% trans "Saved location" %}</th><td><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ c.lat }}&mlon={{ c.lng }}#map=17/{{ c.lat }}/{{ c.lng }}">{% trans "View on map" %}</a></td></tr>{% endif %}
+</table></div>
+<h3>{% trans "Contact persons" %}</h3>
+<div class="card scroll"><table class="grid"><tr><th>{% trans "Name" %}</th><th>{% trans "Designation" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Email" %}</th></tr>
+{% for p in contacts %}<tr><td>{{ p.name }}</td><td>{{ p.designation|default:"-" }}</td><td>{{ p.phone }}</td><td>{{ p.email|default:"-" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">{% trans "No contact persons yet." %}</td></tr>{% endfor %}</table></div>
+{% if contact_form %}<form method="post" action="{% url 'contact_add' c.pk %}" class="card inline-form">{% csrf_token %}
+{{ contact_form.name }}{{ contact_form.designation }}{{ contact_form.phone }}{{ contact_form.email }}<button class="btn">{% trans "Add contact" %}</button></form>{% endif %}
+<h3>{% trans "Recent visits" %}</h3>
+<div class="card scroll"><table class="grid"><tr><th>{% trans "When" %}</th><th>{% trans "By" %}</th><th>{% trans "Purpose" %}</th><th>{% trans "Outcome" %}</th></tr>
+{% for v in visits %}<tr><td><a href="{% url 'visit_detail' v.pk %}">{{ v.check_in_at|date:"d M Y, h:i A" }}</a></td><td>{{ v.user.display_name }}</td><td>{{ v.purpose }}</td><td>{{ v.outcome|default:"-" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">{% trans "No visits yet." %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

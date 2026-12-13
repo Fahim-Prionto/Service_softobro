@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>Team reports - {{ d|date:"D, d M Y" }}</h2>
+<span><a href="?date={{ prev|date:'Y-m-d' }}">&larr; Previous day</a>{% if next %} | <a href="?date={{ next|date:'Y-m-d' }}">Next day &rarr;</a>{% endif %}</span></div>
+<p>{% include "_export_btn.html" %}</p>
+{% if missing %}<div class="msg error">{{ missing }} team member(s) had visits but no submitted report.</div>{% endif %}
+<div class="card scroll"><table class="grid"><tr><th>Name</th><th>Role</th><th>Area</th><th>Visits</th><th>Attendance</th><th>Report</th></tr>
+{% for r in rows %}<tr><td>{{ r.u.display_name }}</td><td>{{ r.u.get_role_display }}</td><td>{{ r.u.area_display }}</td><td>{{ r.visits }}</td>
+<td><span class="tag {% if r.attendance.status == 'Absent' %}off{% elif r.attendance.status == 'Late' %}warn{% elif r.attendance.status == 'Leave' %}{% else %}ok{% endif %}">{% trans r.attendance.status %}</span></td>
+<td>{% if r.report and r.report.status != 'DRAFT' %}<a href="{% url 'report_detail' r.report.pk %}"><span class="tag {% if r.report.status == 'APPROVED' %}ok{% elif r.report.status == 'RETURNED' %}off{% else %}warn{% endif %}">{{ r.report.get_status_display }}</span></a>{% if r.report.is_late %} <span class="tag off">Late</span>{% endif %}
+{% elif r.visits %}<span class="tag off">Missing</span>{% else %}<span class="muted">No report</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No team members.</td></tr>{% endfor %}</table></div>
+{% endblock %}

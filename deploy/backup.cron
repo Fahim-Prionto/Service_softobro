@@ -1,0 +1,5 @@
+# Run as service-mgmt. Alternative to the systemd timers.
+CRON_TZ=Asia/Dhaka
+0 2 * * * /srv/service-mgmt/deploy/backup.sh >> /var/log/service-mgmt/backup.log 2>&1
+0 4 1 * * /srv/service-mgmt/deploy/verify_backup.sh >> /var/log/service-mgmt/verify-backup.log 2>&1
+0 8,18 * * * cd /srv/service-mgmt && /srv/service-mgmt/.venv/bin/python manage.py send_reminders >> /var/log/service-mgmt/reminders.log 2>&1

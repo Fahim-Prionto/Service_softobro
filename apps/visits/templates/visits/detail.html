@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<div class="bar"><h2>{{ v.client.name }} {% if v.is_open %}<span class="tag warn">{% trans "Open" %}</span>{% else %}<span class="tag ok">{% trans "Completed" %}</span>{% endif %}</h2>
+<a href="{% url 'client_detail' v.client.pk %}">{% trans "Client page" %}</a></div>
+<div class="card"><table class="kv">
+<tr><th>{% trans "Visited by" %}</th><td>{{ v.user.display_name }} ({{ v.user.get_role_display }})</td></tr>
+<tr><th>{% trans "Purpose" %}</th><td>{{ v.purpose }}</td></tr>
+<tr><th>{% trans "Person met" %}</th><td>{{ v.met_person_name }}{% if v.met_person_designation %}, {{ v.met_person_designation }}{% endif %} - {{ v.met_person_phone }}</td></tr>
+<tr><th>{% trans "Check-in" %}</th><td>{{ v.check_in_at|date:"d M Y, h:i A" }} -
+<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ v.check_in_lat }}&mlon={{ v.check_in_lng }}#map=17/{{ v.check_in_lat }}/{{ v.check_in_lng }}">map</a>
+{% if v.check_in_accuracy %}({% trans "accuracy" %} ~{{ v.check_in_accuracy }} m){% endif %}
+{% if v.is_far %}<span class="tag off">{{ v.distance_from_client_m }} {% trans "m from the client's saved location" %}</span>{% elif v.distance_from_client_m is not None %}<small>{{ v.distance_from_client_m }} {% trans "m from client" %}</small>{% endif %}</td></tr>
+{% if not v.is_open %}
+<tr><th>{% trans "Check-out" %}</th><td>{{ v.check_out_at|date:"d M Y, h:i A" }} ({{ v.duration_minutes }} {% trans "min" %}) -
+<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ v.check_out_lat }}&mlon={{ v.check_out_lng }}#map=17/{{ v.check_out_lat }}/{{ v.check_out_lng }}">map</a></td></tr>
+<tr><th>{% trans "Discussion" %}</th><td>{{ v.notes|linebreaksbr }}</td></tr>
+<tr><th>{% trans "Outcome" %}</th><td>{{ v.outcome }}</td></tr>
+<tr><th>{% trans "Next action" %}</th><td>{{ v.next_action|default:"-" }}</td></tr>
+<tr><th>{% trans "Next follow-up" %}</th><td>{{ v.next_followup_date|default:"-" }}</td></tr>{% endif %}
+</table></div>
+{% if v.corrected_at %}<div class="msg">{% trans "Corrected by" %} {{ v.corrected_by.display_name }} {% trans "on" %} {{ v.corrected_at|date:"d M Y, h:i A" }}. {% trans "Reason" %}: {{ v.last_correction_reason }}</div>{% endif %}
+{% if can_correct %}<p><a class="btn light" href="{% url 'visit_correct' v.pk %}">{% trans "Correct this visit" %}</a></p>{% endif %}
+<h3>{% trans "Photos" %}</h3>
+<div class="card">{% for p in photos %}<a href="{% url 'protected_media' p.image.name %}" target="_blank" rel="noopener"><img class="thumb" src="{% url 'protected_media' p.image.name %}" alt="{% trans 'Visit photo' %}"></a>{% empty %}<span class="muted">{% trans "No photos yet." %}</span>{% endfor %}</div>
+{% if mine and v.is_open %}
+<form method="post" action="{% url 'visit_photos' v.pk %}" enctype="multipart/form-data" class="card narrow" data-geo-form>{% csrf_token %}
+<div class="geo-box"><span data-geo-status>Getting your location...</span> <button type="button" class="btn light" data-geo-retry>Retry</button></div>
+<input type="hidden" name="photo_lat" data-geo="lat"><input type="hidden" name="photo_lng" data-geo="lng">
+<div class="field"><label>{% trans "Add photos" %}</label><input type="file" name="photos" accept="image/*" multiple data-compress></div>
+<button class="btn light">{% trans "Upload photos" %}</button></form>
+<h3>{% trans "Check out" %}</h3>
+<form method="post" action="{% url 'visit_checkout' v.pk %}" enctype="multipart/form-data" class="card narrow" data-geo-form>{% csrf_token %}
+<div class="geo-box"><span data-geo-status>Getting your location...</span> <button type="button" class="btn light" data-geo-retry>Retry</button></div>
+<input type="hidden" name="photo_lat" data-geo="lat"><input type="hidden" name="photo_lng" data-geo="lng">
+{% include "accounts/_form.html" with form=checkout_form %}
+<div class="field"><label>{% trans "More photos (optional)" %}</label><input type="file" name="photos" accept="image/*" multiple data-compress></div>
+<button class="btn" data-needs-geo disabled>{% trans "Check out" %}</button></form>
+{% endif %}
+{% endblock %}

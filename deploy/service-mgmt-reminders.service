@@ -1,0 +1,13 @@
+[Unit]
+Description=Send Service Management in-app and SMS reminders
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=service-mgmt
+Group=service-mgmt
+WorkingDirectory=/srv/service-mgmt
+EnvironmentFile=/srv/service-mgmt/.env.production
+ExecStart=/srv/service-mgmt/.venv/bin/python manage.py send_reminders
+PrivateTmp=true

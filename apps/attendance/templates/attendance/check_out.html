@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h2>{% trans "Check out" %}</h2>
+<p>{% trans "Checked in at" %} {{ record.check_in_at|date:"h:i A" }}</p>
+<form method="post" class="card narrow" data-geo-form>{% csrf_token %}
+  <div class="geo-box"><span data-geo-status>{% trans "Getting your location..." %}</span>
+    <button type="button" class="btn light" data-geo-retry>{% trans "Retry" %}</button></div>
+  {% include "accounts/_form.html" %}
+  <button class="btn" data-needs-geo disabled>{% trans "Check out" %}</button>
+  <a href="{% url 'attendance_dashboard' %}">{% trans "Cancel" %}</a>
+</form>
+{% endblock %}

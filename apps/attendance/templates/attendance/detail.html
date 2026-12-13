@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static i18n %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<div class="bar"><h2>{{ record.user.display_name }} - {{ record.date|date:"D, d M Y" }}</h2>
+{% if can_correct %}<a class="btn light" href="{% url 'attendance_correct' record.pk %}">{% trans "Correct record" %}</a>{% endif %}</div>
+<div class="card"><table class="kv">
+<tr><th>{% trans "Status" %}</th><td>{% if record.is_late %}{% trans "Late" %}{% else %}{% trans "Present" %}{% endif %}{% if record.forgot_checkout %} · {% trans "Forgot checkout" %}{% endif %}</td></tr>
+<tr><th>{% trans "Check in" %}</th><td>{{ record.check_in_at|date:"d M Y, h:i A" }} · {{ record.check_in_lat }}, {{ record.check_in_lng }} (±{{ record.check_in_accuracy }} m)</td></tr>
+<tr><th>{% trans "Check out" %}</th><td>{% if record.check_out_at %}{{ record.check_out_at|date:"d M Y, h:i A" }} · {{ record.check_out_lat }}, {{ record.check_out_lng }} (±{{ record.check_out_accuracy }} m){% else %}—{% endif %}</td></tr>
+<tr><th>{% trans "Hours worked" %}</th><td>{{ record.hours_worked|default:"—" }}</td></tr>
+{% if record.corrected_by %}<tr><th>{% trans "Corrected by" %}</th><td>{{ record.corrected_by.display_name }} · {{ record.corrected_at|date:"d M Y, h:i A" }}</td></tr><tr><th>{% trans "Correction reason" %}</th><td>{{ record.correction_reason }}</td></tr>{% endif %}
+</table></div>
+<h3>{% trans "Recorded GPS locations" %}</h3>
+<p class="muted">{% trans "The map shows the locations captured at check-in and check-out." %}</p>
+<div id="attendance-map"
+     data-check-in-lat="{{ record.check_in_lat }}"
+     data-check-in-lng="{{ record.check_in_lng }}"
+     data-check-in-time="{{ record.check_in_at|date:'d M Y, h:i A' }}"
+     data-check-in-accuracy="{{ record.check_in_accuracy }}"
+     data-check-out-lat="{{ record.check_out_lat|default_if_none:'' }}"
+     data-check-out-lng="{{ record.check_out_lng|default_if_none:'' }}"
+     data-check-out-time="{{ record.check_out_at|date:'d M Y, h:i A' }}"
+     data-check-out-accuracy="{{ record.check_out_accuracy|default_if_none:'' }}"
+     data-check-in-label="{% trans 'Check-in' %}"
+     data-check-out-label="{% trans 'Check-out' %}"
+     data-accuracy-label="{% trans 'Accuracy' %}"
+     style="height:380px;border-radius:10px;border:1px solid var(--line)"></div>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script src="{% static 'js/attendance-map.js' %}"></script>
+{% endblock %}

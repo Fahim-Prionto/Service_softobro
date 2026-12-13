@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{% trans "Set targets" %} - {{ ym }}</h2>
+<form class="filters" method="get"><input type="month" name="ym" value="{{ ym }}"><input name="q" value="{{ q }}" placeholder="{% trans 'Name or phone' %}"><button class="btn">{% trans "Load" %}</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="ym" value="{{ ym }}">
+<div class="card scroll"><table class="grid"><tr><th>{% trans "Name" %}</th><th>{% trans "Role" %}</th>{% for k, l in metrics %}<th>{{ l }}</th>{% endfor %}</tr>
+{% for r in rows %}<tr><td>{{ r.u.display_name }}</td><td>{{ r.u.get_role_display }}</td>
+{% for c in r.cells %}<td><input type="number" min="0" step="any" name="{{ c.name }}" value="{{ c.value|stringformat:'s' }}" class="mini"></td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="6" class="muted">{% trans "No team members." %}</td></tr>{% endfor %}</table></div>
+<button class="btn">{% trans "Save targets" %}</button> <a href="{% url 'targets' %}?ym={{ ym }}">{% trans "Back" %}</a></form>
+<p class="muted">{% trans "Empty boxes are left unchanged. Revenue targets are what commission slabs are measured against." %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+{% if page.has_next %}- <a href="?ym={{ ym }}&q={{ q }}&page={{ page.next_page_number }}">{% trans "Next page" %}</a>{% endif %}
+{% if page.has_previous %}- <a href="?ym={{ ym }}&q={{ q }}&page={{ page.previous_page_number }}">{% trans "Previous page" %}</a>{% endif %}</p>
+{% endblock %}

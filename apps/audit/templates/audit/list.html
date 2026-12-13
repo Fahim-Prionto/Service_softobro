@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="bar"><h2>Audit log</h2>{% include "_export_btn.html" %}</div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Person or text">
+<select name="action"><option value="">All actions</option>{% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ d_from }}"><input type="date" name="to" value="{{ d_to }}"><button class="btn">Filter</button></form>
+<div class="card scroll"><table class="grid"><tr><th>Time</th><th>Who</th><th>Action</th><th>What</th><th>IP</th></tr>
+{% for l in page %}<tr><td>{{ l.created_at|date:"d M Y, h:i:s A" }}</td><td>{{ l.actor_name|default:"-" }}</td><td><span class="tag">{{ l.action }}</span></td>
+<td>{{ l.summary }}{% if l.details %}<br><small>{{ l.details }}</small>{% endif %}</td><td>{{ l.ip|default:"-" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing logged.</td></tr>{% endfor %}</table></div>
+<p class="pager">{% if page.has_previous %}<a href="?q={{ q }}&action={{ action }}&from={{ d_from }}&to={{ d_to }}&page={{ page.previous_page_number }}">Prev</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?q={{ q }}&action={{ action }}&from={{ d_from }}&to={{ d_to }}&page={{ page.next_page_number }}">Next</a>{% endif %}</p>
+{% endblock %}

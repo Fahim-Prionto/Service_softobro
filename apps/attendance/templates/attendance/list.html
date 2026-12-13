@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="bar"><h2>{% trans "Attendance records" %}</h2><a href="{% url 'attendance_dashboard' %}">{% trans "Back" %}</a></div>
+<form class="filters" method="get"><input type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button class="btn">{% trans "Show" %}</button></form>
+<div class="card scroll"><table class="grid">
+<tr><th>{% trans "Name" %}</th><th>{% trans "Date" %}</th><th>{% trans "Check in" %}</th><th>{% trans "Check out" %}</th><th>{% trans "Hours" %}</th><th>{% trans "Status" %}</th><th>{% trans "GPS" %}</th></tr>
+{% for r in records %}<tr>
+<td><a href="{% url 'attendance_detail' r.pk %}">{{ r.user.display_name }}</a></td><td>{{ r.date }}</td>
+<td>{{ r.check_in_at|date:"h:i A" }}</td><td>{{ r.check_out_at|date:"h:i A"|default:"-" }}</td>
+<td>{{ r.hours_worked|default:"-" }}</td>
+<td>{% if r.is_late %}<span class="tag off">{% trans "Late" %}</span>{% elif r.forgot_checkout %}<span class="tag warn">{% trans "Forgot checkout" %}</span>{% else %}<span class="tag ok">{% trans "Present" %}</span>{% endif %}</td>
+<td><a href="{% url 'attendance_detail' r.pk %}">{% trans "View GPS" %}</a></td>
+</tr>{% empty %}<tr><td colspan="7" class="muted">{% trans "No attendance records for this date." %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="bar page-header">
+  <div><p class="page-eyebrow">{% trans "Daily activity" %}</p><h2>{% trans "Attendance" %}</h2><p class="page-subtitle">{{ today|date:"l, d F Y" }}</p></div>
+  {% if user.role == 'SUPER_ADMIN' %}<a class="btn light" href="{% url 'attendance_settings' %}">⚙ {% trans "Settings" %}</a>{% endif %}
+</div>
+<div class="card attendance-status-card {% if record and not record.is_late %}is-present{% elif record %}is-late{% else %}is-open{% endif %}">
+  <div class="attendance-status-icon">{% if record %}{% if record.check_out_at %}✓{% else %}◷{% endif %}{% else %}+{% endif %}</div>
+  <div class="attendance-status-main">
+    <p class="attendance-status-label">{% trans "Today's status" %}</p>
+  {% if record %}
+    <h3>{% if record.check_out_at %}{% trans "Day completed" %}{% elif record.is_late %}{% trans "Checked in late" %}{% else %}{% trans "You're checked in" %}{% endif %}</h3>
+    <div class="attendance-time"><span><small>{% trans "Check-in" %}</small><b>{{ record.check_in_at|date:"h:i A" }}</b></span>{% if record.check_out_at %}<span><small>{% trans "Check-out" %}</small><b>{{ record.check_out_at|date:"h:i A" }}</b></span>{% endif %}</div>
+  {% else %}
+    <h3>{% trans "Ready to start your day?" %}</h3>
+    <p class="muted">{% trans "No attendance recorded today." %}</p>
+  {% endif %}
+  </div>
+  <div class="attendance-status-action">
+  {% if record %}
+    {% if record.check_out_at %}<span class="tag ok">{% trans "Checked out" %}</span>{% else %}<a class="btn attendance-action" href="{% url 'attendance_check_out' record.pk %}">{% trans "Check out" %} →</a>{% endif %}
+  {% else %}<a class="btn attendance-action" href="{% url 'attendance_check_in' %}">{% trans "Check in" %} →</a>{% endif %}
+  </div>
+  <p class="attendance-location-note">⌖ {% trans "Location is verified when attendance is recorded." %}</p>
+</div>
+{% if team_count %}
+<div class="section-heading"><div><p class="page-eyebrow">{% trans "Today" %}</p><h3>{% trans "Team attendance" %}</h3></div><span class="section-count">{{ team_count }} {% trans "members" %}</span></div>
+<div class="attendance-team-grid">
+  <div class="team-stat present"><span class="team-stat-icon">✓</span><div><b>{{ team_totals.Present }}</b><small>{% trans "Present" %}</small></div></div>
+  <div class="team-stat late"><span class="team-stat-icon">◷</span><div><b>{{ team_totals.Late }}</b><small>{% trans "Late" %}</small></div></div>
+  <div class="team-stat absent"><span class="team-stat-icon">×</span><div><b>{{ team_totals.Absent }}</b><small>{% trans "Absent" %}</small></div></div>
+  <div class="team-stat leave"><span class="team-stat-icon">≡</span><div><b>{{ team_totals.Leave }}</b><small>{% trans "Leave" %}</small></div></div>
+</div>
+{% endif %}
+<div class="attendance-actions">
+  <a class="action-link" href="{% url 'attendance_list' %}"><span>▤</span><div><b>{% trans "Attendance records" %}</b><small>{% trans "View daily history" %}</small></div><em>→</em></a>
+  <a class="action-link" href="{% url 'leave_list' %}"><span>≡</span><div><b>{% trans "Leave requests" %}</b><small>{% trans "Review or submit leave" %}</small></div><em>→</em></a>
+</div>
+<form method="get" action="{% url 'attendance_monthly_export' %}" class="filters">
+  <input type="month" name="ym" value="{{ today|date:'Y-m' }}">
+  <button class="btn light">{% trans "Export monthly attendance" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="bar"><h2>{% trans "Leave requests" %}</h2><a class="btn" href="{% url 'leave_request' %}">{% trans "Request leave" %}</a></div>
+<div class="card scroll"><table class="grid">
+<tr>{% if can_review %}<th>{% trans "Name" %}</th>{% endif %}<th>{% trans "Dates" %}</th><th>{% trans "Type" %}</th><th>{% trans "Reason" %}</th><th>{% trans "Status" %}</th><th>{% trans "Review" %}</th></tr>
+{% for leave in leaves %}<tr>
+{% if can_review %}<td>{{ leave.user.display_name }}</td>{% endif %}
+<td>{{ leave.date_from }} – {{ leave.date_to }}</td><td>{{ leave.get_leave_type_display }}</td><td>{{ leave.reason }}</td>
+<td>{{ leave.get_status_display }}{% if leave.review_note %}<br><small>{{ leave.review_note }}</small>{% endif %}</td>
+<td>{% if can_review and leave.status == 'PENDING' and user != leave.user %}
+<form method="post" action="{% url 'leave_review' leave.pk %}">{% csrf_token %}
+<input name="review_note" maxlength="250" placeholder="{% trans 'Reason if rejecting' %}">
+<button class="btn" name="action" value="approve">{% trans "Approve" %}</button>
+<button class="btn light" name="action" value="reject">{% trans "Reject" %}</button>
+</form>{% elif leave.reviewed_by %}{{ leave.reviewed_by.display_name }}{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="muted">{% trans "No leave requests." %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
