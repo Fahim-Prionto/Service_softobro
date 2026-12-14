@@ -1,7 +1,12 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
+from apps.clients.models import Client
 from apps.geo.models import District, Division, Upazila
+from apps.performance.models import Sale, Target
+from apps.reports.models import DailyReport
+from apps.visits.models import Visit
 from .models import User
 
 
@@ -87,3 +92,60 @@ class HierarchyTests(TestCase):
         self.client.post(reverse("user_toggle", args=[mgr.pk]))
         self.client.logout()
         self.assertFalse(self.client.login(username=mgr.phone, password="pass12345"))
+
+
+class DivisionDashboardTests(TestCase):
+    def setUp(self):
+        self.dhaka = Division.objects.create(name_en="Dhaka", name_bn="ঢাকা", code="DHK")
+        self.chattogram = Division.objects.create(name_en="Chattogram", name_bn="চট্টগ্রাম", code="CTG")
+        self.district = District.objects.create(
+            division=self.dhaka, name_en="Gazipur", name_bn="গাজীপুর", code="GAZ")
+        self.admin = User.objects.create_superuser(
+            "admin", password="pass12345", phone="01700000000")
+        self.member = User.objects.create_user(
+            "member", password="pass12345", phone="01711111111",
+            role=User.Role.DIV_SALES, reports_to=self.admin, division=self.dhaka)
+        self.today = timezone.localdate()
+
+    def login(self, user):
+        self.client.force_login(user)
+        if user.requires_two_factor:
+            session = self.client.session
+            session["two_factor_verified"] = True
+            session.save()
+
+    def test_super_admin_sees_monthly_division_performance(self):
+        client = Client.objects.create(
+            name="Monthly client", division=self.dhaka, district=self.district, owner=self.member)
+        Sale.objects.create(
+            client=client, user=self.member, amount=1500, sold_on=self.today, status=Sale.Status.APPROVED)
+        Visit.objects.create(
+            client=client, user=self.member, purpose="Demo", check_in_at=timezone.now(),
+            check_in_lat="23.810300", check_in_lng="90.412500", check_out_at=timezone.now(),
+            met_person_name="Contact", met_person_phone="01711111111")
+        DailyReport.objects.create(
+            user=self.member, date=self.today, status=DailyReport.Status.SUBMITTED)
+        Target.objects.create(
+            user=self.member, set_by=self.admin, metric=Target.Metric.REVENUE,
+            year=self.today.year, month=self.today.month, value=2000)
+
+        self.login(self.admin)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Division performance")
+        self.assertEqual(len(response.context["division_rows"]), 2)
+        dhaka = next(row for row in response.context["division_rows"] if row["division"] == self.dhaka)
+        self.assertEqual(
+            (dhaka["members"], dhaka["target"], dhaka["sales"], dhaka["achievement"],
+             dhaka["deals"], dhaka["visits"], dhaka["new_clients"], dhaka["reports"]),
+            (1, 2000, 1500, 75, 1, 1, 1, 1))
+
+        previous_month = self.client.get(reverse("dashboard"), {"ym": "2020-01"})
+        old_dhaka = next(
+            row for row in previous_month.context["division_rows"] if row["division"] == self.dhaka)
+        self.assertEqual((old_dhaka["members"], old_dhaka["target"], old_dhaka["sales"]), (1, 0, 0))
+
+    def test_division_performance_is_not_shown_to_other_roles(self):
+        self.login(self.member)
+        response = self.client.get(reverse("dashboard"))
+        self.assertNotContains(response, "Division performance")
+        self.assertEqual(response.context["division_rows"], [])

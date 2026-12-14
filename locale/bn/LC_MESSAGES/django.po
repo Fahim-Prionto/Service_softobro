@@ -722,6 +722,33 @@ msgstr "জেলাভিত্তিক কভারেজ"
 msgid "Division"
 msgstr "বিভাগ"
 
+msgid "Division performance"
+msgstr "বিভাগভিত্তিক কর্মদক্ষতা"
+
+msgid "Performance month"
+msgstr "কর্মদক্ষতার মাস"
+
+msgid "Active members"
+msgstr "সক্রিয় সদস্য"
+
+msgid "Revenue target (BDT)"
+msgstr "রাজস্ব লক্ষ্যমাত্রা (টাকা)"
+
+msgid "Approved sales (BDT)"
+msgstr "অনুমোদিত বিক্রয় (টাকা)"
+
+msgid "Target achieved"
+msgstr "লক্ষ্যমাত্রা অর্জন"
+
+msgid "Deals"
+msgstr "বিক্রয় সংখ্যা"
+
+msgid "Reports submitted"
+msgstr "জমা দেওয়া প্রতিবেদন"
+
+msgid "No divisions have been configured."
+msgstr "কোনো বিভাগ কনফিগার করা হয়নি।"
+
 msgid "District"
 msgstr "জেলা"
 

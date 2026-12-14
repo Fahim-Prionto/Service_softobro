@@ -40,5 +40,38 @@
   <div class="card stat"><b>{{ total }}</b>{% trans "Team members" %}</div>
   {% for label, n in counts %}{% if n %}<div class="card stat"><b>{{ n }}</b>{{ label }}</div>{% endif %}{% endfor %}
 </div>
+{% if user.role == 'SUPER_ADMIN' %}
+<details class="card division-performance" open>
+  <summary class="btn light">{% trans "Division performance" %}</summary>
+  <form class="filters division-period" method="get">
+    <label for="division-month">{% trans "Performance month" %}</label>
+    <input id="division-month" type="month" name="ym" value="{{ division_ym }}">
+    <button class="btn">{% trans "Show" %}</button>
+  </form>
+  <div class="scroll">
+    <table class="grid">
+      <thead><tr>
+        <th>{% trans "Division" %}</th><th>{% trans "Active members" %}</th>
+        <th>{% trans "Revenue target (BDT)" %}</th><th>{% trans "Approved sales (BDT)" %}</th>
+        <th>{% trans "Target achieved" %}</th><th>{% trans "Deals" %}</th>
+        <th>{% trans "Completed visits" %}</th><th>{% trans "New clients" %}</th>
+        <th>{% trans "Reports submitted" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in division_rows %}
+        <tr>
+          <td><b>{{ row.division }}</b></td><td>{{ row.members }}</td>
+          <td>{{ row.target|floatformat:"-2" }}</td><td>{{ row.sales|floatformat:"-2" }}</td>
+          <td>{% if row.has_target %}<div class="pbar"><div style="width:{{ row.progress }}%"></div></div>{{ row.achievement }}%{% else %}<span class="muted">{% trans "No target set" %}</span>{% endif %}</td>
+          <td>{{ row.deals }}</td><td>{{ row.visits }}</td><td>{{ row.new_clients }}</td><td>{{ row.reports }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="muted">{% trans "No divisions have been configured." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
 <p class="muted">{% trans "Daily reports, follow-up reminders, targets and commission" %}</p>
 {% endblock %}

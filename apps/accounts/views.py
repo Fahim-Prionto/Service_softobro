@@ -4,7 +4,7 @@ from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,7 +20,9 @@ from apps.clients.models import Client
 from datetime import timedelta
 
 from apps.followups.models import FollowUp
-from apps.performance.models import Sale
+from apps.geo.models import Division
+from apps.performance.models import CommissionSettings, Sale, Target
+from apps.performance.utils import month_bounds, parse_ym
 from apps.reports.models import DailyReport
 from apps.visits.models import Visit
 from apps.audit.services import log
@@ -57,6 +59,79 @@ def work_summary(me, today):
     }
 
 
+def division_performance(year, month):
+    start, end = month_bounds(year, month)
+    divisions = list(Division.objects.all())
+    division_ids = [division.pk for division in divisions]
+    metrics = {division_id: {
+        "members": 0, "target": 0, "sales": 0, "deals": 0,
+        "visits": 0, "new_clients": 0, "reports": 0,
+    } for division_id in division_ids}
+
+    for row in User.objects.filter(is_active=True, division_id__in=division_ids) \
+            .values("division_id").annotate(total=Count("pk")):
+        metrics[row["division_id"]]["members"] = row["total"]
+
+    targets = Target.objects.filter(
+        user__division_id__in=division_ids, year=year, month=month,
+        metric=Target.Metric.REVENUE,
+    ).values("user__division_id").annotate(total=Sum("value"))
+    for row in targets:
+        metrics[row["user__division_id"]]["target"] = row["total"]
+
+    basis = CommissionSettings.objects.filter(pk=1).values_list("basis", flat=True).first()
+    revenue_field = (
+        "collected_amount"
+        if basis == CommissionSettings.Basis.COLLECTED
+        else "amount"
+    )
+    sales = Sale.objects.filter(
+        user__division_id__in=division_ids, status=Sale.Status.APPROVED,
+        sold_on__gte=start, sold_on__lt=end,
+    ).values("user__division_id").annotate(
+        total=Sum(revenue_field), deals=Count("pk"),
+    )
+    for row in sales:
+        values = metrics[row["user__division_id"]]
+        values["sales"] = row["total"] or 0
+        values["deals"] = row["deals"]
+
+    visits = Visit.objects.filter(
+        user__division_id__in=division_ids, check_out_at__isnull=False,
+        check_in_at__date__gte=start, check_in_at__date__lt=end,
+    ).values("user__division_id").annotate(total=Count("pk"))
+    for row in visits:
+        metrics[row["user__division_id"]]["visits"] = row["total"]
+
+    clients = Client.objects.filter(
+        owner__division_id__in=division_ids, created_at__date__gte=start, created_at__date__lt=end,
+    ).values("owner__division_id").annotate(total=Count("pk"))
+    for row in clients:
+        metrics[row["owner__division_id"]]["new_clients"] = row["total"]
+
+    reports = DailyReport.objects.filter(
+        user__division_id__in=division_ids, date__gte=start, date__lt=end,
+        status__in=(DailyReport.Status.SUBMITTED, DailyReport.Status.APPROVED),
+    ).values("user__division_id").annotate(total=Count("pk"))
+    for row in reports:
+        metrics[row["user__division_id"]]["reports"] = row["total"]
+
+    rows = []
+    for division in divisions:
+        values = metrics[division.pk]
+        target = values["target"] or 0
+        sales_total = values["sales"] or 0
+        achievement = int(sales_total * 100 / target) if target else None
+        rows.append({
+            "division": division,
+            **values,
+            "achievement": achievement,
+            "has_target": bool(target),
+            "progress": min(achievement, 100) if achievement is not None else 0,
+        })
+    return rows
+
+
 @login_required
 def dashboard(request):
     me = request.user
@@ -64,6 +139,13 @@ def dashboard(request):
     counts = [(label, team.filter(role=value).count()) for value, label in User.Role.choices
               if value != User.Role.SUPER_ADMIN]
     today = timezone.localdate()
+    division_rows = []
+    ym = f"{today.year}-{today.month:02d}"
+    if me.role == User.Role.SUPER_ADMIN:
+        selected_month = parse_ym(request.GET.get("ym"))
+        year, month = selected_month or (today.year, today.month)
+        ym = f"{year}-{month:02d}"
+        division_rows = division_performance(year, month)
     visits = me.scope(Visit.objects.all(), "user")
     attendance = attendance_for_users([me.pk], today)[me.pk]
     team_attendance = attendance_for_users(team.values_list("pk", flat=True), today)
@@ -79,6 +161,7 @@ def dashboard(request):
         "open_visit": Visit.objects.filter(user=me, check_out_at__isnull=True).first(),
         "today_attendance": attendance,
         "team_attendance": team_attendance_counts,
+        "division_rows": division_rows, "division_ym": ym,
         **work_summary(me, today)})
 
 
