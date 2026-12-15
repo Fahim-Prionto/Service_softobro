@@ -1,5 +1,17 @@
 {% for e in form.non_field_errors %}<div class="msg error">{{ e }}</div>{% endfor %}
 {% load i18n %}{% for f in form %}{% if f.is_hidden %}{{ f }}{% else %}<div class="field" data-field="{{ f.name }}">
-<label for="{{ f.id_for_label }}">{% trans f.label %}</label>{{ f }}
+{% if f.name == "assigned_upazilas" %}
+<label for="assigned-upazila-choice">{% trans f.label %}</label>
+<div id="assigned-upazila-picker" class="assigned-upazila-picker" hidden>
+<div class="assigned-upazila-controls">
+<select id="assigned-upazila-choice" data-placeholder="{% trans 'Choose an upazila' %}">
+<option value="">{% trans "Choose an upazila" %}</option></select>
+<button id="add-assigned-upazila" class="btn light" type="button">{% trans "Add upazila" %}</button>
+</div>
+<div id="selected-assigned-upazilas" class="selected-assigned-upazilas" aria-live="polite"
+     data-empty-label="{% trans 'No upazilas added yet.' %}"
+     data-remove-label="{% trans 'Remove' %}"></div>
+</div>{{ f }}
+{% else %}<label for="{{ f.id_for_label }}">{% trans f.label %}</label>{{ f }}{% endif %}
 {% if f.help_text %}<small>{% trans f.help_text %}</small>{% endif %}
 {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}

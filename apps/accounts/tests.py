@@ -83,6 +83,15 @@ class HierarchyTests(TestCase):
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)
         manager = User.objects.get(role="DIV_MANAGER")
         self.login(manager.username)
+        form_response = self.client.get(reverse("user_create"))
+        self.assertContains(form_response, 'id="assigned-upazila-choice"')
+        self.assertContains(form_response, "Add upazila")
+        division_choices = self.client.get(reverse("geo_upazilas"), {"division": self.dhaka.pk}).json()
+        district_choices = self.client.get(reverse("geo_upazilas"), {"district": self.gazipur.pk}).json()
+        self.assertSetEqual(
+            {item["id"] for item in division_choices}, {self.kaliganj.pk, self.kapasia.pk, self.sonargaon.pk})
+        self.assertSetEqual(
+            {item["id"] for item in district_choices}, {self.kaliganj.pk, self.kapasia.pk})
         response = self.client.post(reverse("user_create"), {
             "first_name": "Division Sales", "phone": "01710000002", "password": "pass12345",
             "role": "DIV_SALES", "reports_to": manager.pk, "division": self.dhaka.pk,

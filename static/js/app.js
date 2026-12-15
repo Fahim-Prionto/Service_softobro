@@ -39,7 +39,61 @@
   // ---- Division > District > Upazila (client form, add-member form)
   const role = $("id_role"), div = $("id_division"), dist = $("id_district"), upa = $("id_upazila"),
     assignedUpazilas = $("id_assigned_upazilas"), parent = $("id_reports_to");
+  const assignedPicker = $("assigned-upazila-picker"), assignedChoice = $("assigned-upazila-choice"),
+    addAssignedUpazila = $("add-assigned-upazila"), selectedAssignedUpazilas = $("selected-assigned-upazilas");
   const row = n => document.querySelector('[data-field="' + n + '"]');
+  const renderAssignedUpazilas = () => {
+    if (!assignedUpazilas || !selectedAssignedUpazilas) return;
+    selectedAssignedUpazilas.innerHTML = "";
+    const selected = [...assignedUpazilas.selectedOptions];
+    if (!selected.length) {
+      const empty = document.createElement("span");
+      empty.className = "muted";
+      empty.textContent = selectedAssignedUpazilas.dataset.emptyLabel;
+      selectedAssignedUpazilas.append(empty);
+    } else {
+      selected.forEach(option => {
+        const item = document.createElement("span");
+        item.className = "selected-assigned-upazila";
+        const name = document.createElement("span");
+        name.textContent = option.textContent;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "link";
+        remove.textContent = "×";
+        remove.dataset.removeAssignedUpazila = option.value;
+        remove.setAttribute("aria-label", selectedAssignedUpazilas.dataset.removeLabel + " " + option.textContent);
+        item.append(name, remove);
+        selectedAssignedUpazilas.append(item);
+      });
+    }
+    const selectedIds = new Set(selected.map(option => option.value));
+    if (assignedChoice) {
+      [...assignedChoice.options].forEach(option => {
+        option.disabled = Boolean(option.value && selectedIds.has(option.value));
+      });
+    }
+    if (addAssignedUpazila) addAssignedUpazila.disabled = !assignedChoice || !assignedChoice.value;
+  };
+  if (assignedUpazilas && assignedPicker && assignedChoice && addAssignedUpazila && selectedAssignedUpazilas) {
+    assignedPicker.hidden = false;
+    assignedUpazilas.style.display = "none";
+    renderAssignedUpazilas();
+    assignedChoice.addEventListener("change", renderAssignedUpazilas);
+    addAssignedUpazila.addEventListener("click", () => {
+      const option = [...assignedUpazilas.options].find(item => item.value === assignedChoice.value);
+      if (option) option.selected = true;
+      assignedChoice.value = "";
+      renderAssignedUpazilas();
+    });
+    selectedAssignedUpazilas.addEventListener("click", event => {
+      const remove = event.target.closest("[data-remove-assigned-upazila]");
+      if (!remove) return;
+      const option = [...assignedUpazilas.options].find(item => item.value === remove.dataset.removeAssignedUpazila);
+      if (option) option.selected = false;
+      renderAssignedUpazilas();
+    });
+  }
   let loadAssignedUpazilas = () => {};
   let loadDistricts = () => {};
   if (div && dist && upa) {
@@ -48,8 +102,16 @@
       if (!assignedUpazilas) return;
       const url = role && role.value === "DISTRICT_SALES"
         ? (dist.value ? "/geo/upazilas/?district=" + dist.value : "")
-        : (div.value ? "/geo/upazilas/?division=" + div.value : "");
-      fillMulti(assignedUpazilas, url ? await get(url) : []);
+        : role && role.value === "DIV_SALES"
+          ? (div.value ? "/geo/upazilas/?division=" + div.value : "")
+          : "";
+      const items = url ? await get(url) : [];
+      fillMulti(assignedUpazilas, items);
+      if (assignedChoice) {
+        fill(assignedChoice, items, assignedChoice.dataset.placeholder);
+        assignedChoice.disabled = items.length === 0;
+        renderAssignedUpazilas();
+      }
     };
     loadDistricts = async () => {
       fill(dist, div.value ? await get("/geo/districts/?division=" + div.value) : [], "---------");

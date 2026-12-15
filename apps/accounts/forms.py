@@ -120,7 +120,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
                                help_text=_("Initial password (min 8 characters). The user can change it."))
     assigned_upazilas = forms.ModelMultipleChoiceField(
         queryset=Upazila.objects.none(), required=False, label=_("Assigned upazilas"),
-        help_text=_("Select one or more upazilas for this sales role."),
+        help_text=_("Choose a division or district first, then add one or more upazilas."),
         widget=forms.SelectMultiple(attrs={"size": 8}),
     )
 
@@ -150,6 +150,14 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
         role = self.data.get("role") if self.is_bound else self.initial.get("role")
         division_id = self.data.get("division") if self.is_bound else self.initial.get("division")
         district_id = self.data.get("district") if self.is_bound else self.initial.get("district")
+        try:
+            division_id = int(getattr(division_id, "pk", division_id))
+        except (TypeError, ValueError):
+            division_id = None
+        try:
+            district_id = int(getattr(district_id, "pk", district_id))
+        except (TypeError, ValueError):
+            district_id = None
         if role == R.DIV_SALES and division_id:
             self.fields["assigned_upazilas"].queryset = Upazila.objects.filter(
                 district__division_id=division_id)
@@ -171,6 +179,8 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
             self.add_error("reports_to", _("This person cannot be the manager for the chosen role."))
         div, dist, upa = d.get("division"), d.get("district"), d.get("upazila")
         assigned_upazilas = d.get("assigned_upazilas")
+        if role not in (R.DIV_SALES, R.DISTRICT_SALES):
+            assigned_upazilas = Upazila.objects.none()
         if role in (R.DIV_MANAGER, R.DIV_SALES):
             if not div:
                 self.add_error("division", _("Division is required for this role."))
@@ -186,8 +196,6 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
             else:
                 dist = upa.district
                 div = dist.division
-        else:
-            assigned_upazilas = Upazila.objects.none()
         if div and parent.division_id and parent.division_id != div.id:
             self.add_error("reports_to", _("The area must be inside the manager's division."))
         d.update(division=div, district=dist, upazila=upa, assigned_upazilas=assigned_upazilas)
