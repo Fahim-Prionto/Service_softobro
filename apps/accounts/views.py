@@ -199,7 +199,8 @@ def language_switch(request):
 @login_required
 def user_list(request):
     qs = (request.user.visible_users().exclude(pk=request.user.pk)
-          .select_related("reports_to", "division", "district", "upazila").order_by("role", "first_name"))
+          .select_related("reports_to", "division", "district", "upazila")
+          .prefetch_related("assigned_upazilas").order_by("role", "first_name"))
     q, role, status = (request.GET.get(k, "") for k in ("q", "role", "status"))
     if q:
         qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(phone__icontains=q))
@@ -266,7 +267,7 @@ def parents(request):
     role = request.GET.get("role", "")
     if role not in [r.value for r in request.user.creatable_roles()]:
         return JsonResponse([], safe=False)
-    qs = request.user.valid_parents_for(role).select_related("division")
+    qs = request.user.valid_parents_for(role).select_related("division").prefetch_related("assigned_upazilas")
     return JsonResponse([{"id": u.id, "label": f"{u.display_name} - {u.get_role_display()} ({u.area_display})"}
                          for u in qs], safe=False)
 

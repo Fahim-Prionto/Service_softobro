@@ -16,6 +16,11 @@ class HierarchyTests(TestCase):
         self.ctg = Division.objects.create(name_en="Chattogram", name_bn="চট্টগ্রাম", code="2")
         self.gazipur = District.objects.create(division=self.dhaka, name_en="Gazipur", name_bn="গাজীপুর", code="1")
         self.kaliganj = Upazila.objects.create(district=self.gazipur, name_en="Kaliganj", name_bn="কালীগঞ্জ", code="1")
+        self.kapasia = Upazila.objects.create(district=self.gazipur, name_en="Kapasia", name_bn="কাপাসিয়া", code="2")
+        self.narayanganj = District.objects.create(
+            division=self.dhaka, name_en="Narayanganj", name_bn="নারায়ণগঞ্জ", code="2")
+        self.sonargaon = Upazila.objects.create(
+            district=self.narayanganj, name_en="Sonargaon", name_bn="সোনারগাঁ", code="3")
         self.admin = User.objects.create_superuser("admin", password="pass12345", phone="01700000000")
         self.n = 0
 
@@ -72,6 +77,40 @@ class HierarchyTests(TestCase):
         self.login(mgr.username)
         self.make("DIV_SALES", mgr, division=self.dhaka)
         self.assertFalse(User.objects.filter(role="DIV_SALES").exists())
+
+    def test_division_and_district_sales_can_have_multiple_upazilas(self):
+        self.login("admin")
+        self.make("DIV_MANAGER", self.admin, division=self.dhaka)
+        manager = User.objects.get(role="DIV_MANAGER")
+        self.login(manager.username)
+        response = self.client.post(reverse("user_create"), {
+            "first_name": "Division Sales", "phone": "01710000002", "password": "pass12345",
+            "role": "DIV_SALES", "reports_to": manager.pk, "division": self.dhaka.pk,
+            "assigned_upazilas": [self.kaliganj.pk, self.sonargaon.pk],
+        })
+        self.assertEqual(response.status_code, 302)
+        division_sales = User.objects.get(phone="01710000002")
+        self.assertSetEqual(
+            set(division_sales.assigned_upazilas.all()), {self.kaliganj, self.sonargaon})
+
+        self.login(division_sales.username)
+        self.client.post(reverse("user_create"), {
+            "first_name": "Invalid District Sales", "phone": "01710000003", "password": "pass12345",
+            "role": "DISTRICT_SALES", "reports_to": division_sales.pk, "district": self.gazipur.pk,
+            "assigned_upazilas": [self.sonargaon.pk],
+        })
+        self.assertFalse(User.objects.filter(phone="01710000003").exists())
+        response = self.client.post(reverse("user_create"), {
+            "first_name": "District Sales", "phone": "01710000004", "password": "pass12345",
+            "role": "DISTRICT_SALES", "reports_to": division_sales.pk, "district": self.gazipur.pk,
+            "assigned_upazilas": [self.kaliganj.pk, self.kapasia.pk],
+        })
+        self.assertEqual(response.status_code, 302)
+        district_sales = User.objects.get(phone="01710000004")
+        self.assertSetEqual(
+            set(district_sales.assigned_upazilas.all()), {self.kaliganj, self.kapasia})
+        self.assertIn("Kaliganj", district_sales.area_display)
+        self.assertIn("Kapasia", district_sales.area_display)
 
     def test_field_staff_cannot_create(self):
         self.login("admin")

@@ -13,6 +13,13 @@ def districts(request):
 
 @login_required
 def upazilas(request):
-    qs = Upazila.objects.filter(district_id=request.GET.get("district") or 0)
+    district_id = request.GET.get("district")
+    division_id = request.GET.get("division")
+    if district_id:
+        qs = Upazila.objects.filter(district_id=district_id)
+    elif division_id:
+        qs = Upazila.objects.filter(district__division_id=division_id)
+    else:
+        qs = Upazila.objects.none()
     name = "name_bn" if get_language().startswith("bn") else "name_en"
     return JsonResponse([{"id": u.id, "label": getattr(u, name)} for u in qs], safe=False)

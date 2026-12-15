@@ -65,6 +65,8 @@ class User(AbstractUser):
     division = models.ForeignKey("geo.Division", null=True, blank=True, on_delete=models.PROTECT)
     district = models.ForeignKey("geo.District", null=True, blank=True, on_delete=models.PROTECT)
     upazila = models.ForeignKey("geo.Upazila", null=True, blank=True, on_delete=models.PROTECT)
+    assigned_upazilas = models.ManyToManyField(
+        "geo.Upazila", blank=True, related_name="assigned_sales_users")
 
     objects = AppUserManager()
     REQUIRED_FIELDS = ["phone"]
@@ -115,8 +117,12 @@ class User(AbstractUser):
         from django.utils.translation import get_language
 
         name_field = "name_bn" if get_language() == "bn" else "name_en"
-        parts = [self.upazila, self.district, self.division]
-        return ", ".join(getattr(p, name_field) for p in parts if p) or "Bangladesh (all)"
+        assigned_names = [
+            getattr(upazila, name_field) for upazila in self.assigned_upazilas.all()
+        ]
+        parts = [", ".join(assigned_names)]
+        parts.extend(getattr(place, name_field) for place in (self.upazila, self.district, self.division) if place)
+        return ", ".join(part for part in parts if part) or "Bangladesh (all)"
 
     @property
     def display_name(self):

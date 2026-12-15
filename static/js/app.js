@@ -26,15 +26,38 @@
     if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
     else if (autoPick && items.length === 1) sel.value = items[0].id;
   }
+  function fillMulti(sel, items) {
+    const keep = new Set([...sel.selectedOptions].map(option => option.value));
+    sel.innerHTML = "";
+    items.forEach(item => {
+      const option = new Option(item.label, item.id);
+      option.selected = keep.has(String(item.id));
+      sel.add(option);
+    });
+  }
 
   // ---- Division > District > Upazila (client form, add-member form)
-  const role = $("id_role"), div = $("id_division"), dist = $("id_district"), upa = $("id_upazila"), parent = $("id_reports_to");
+  const role = $("id_role"), div = $("id_division"), dist = $("id_district"), upa = $("id_upazila"),
+    assignedUpazilas = $("id_assigned_upazilas"), parent = $("id_reports_to");
   const row = n => document.querySelector('[data-field="' + n + '"]');
+  let loadAssignedUpazilas = () => {};
+  let loadDistricts = () => {};
   if (div && dist && upa) {
     const loadUpazilas = async () => fill(upa, dist.value ? await get("/geo/upazilas/?district=" + dist.value) : [], "---------");
-    const loadDistricts = async () => { fill(dist, div.value ? await get("/geo/districts/?division=" + div.value) : [], "---------"); loadUpazilas(); };
+    loadAssignedUpazilas = async () => {
+      if (!assignedUpazilas) return;
+      const url = role && role.value === "DISTRICT_SALES"
+        ? (dist.value ? "/geo/upazilas/?district=" + dist.value : "")
+        : (div.value ? "/geo/upazilas/?division=" + div.value : "");
+      fillMulti(assignedUpazilas, url ? await get(url) : []);
+    };
+    loadDistricts = async () => {
+      fill(dist, div.value ? await get("/geo/districts/?division=" + div.value) : [], "---------");
+      loadUpazilas();
+      loadAssignedUpazilas();
+    };
     div.addEventListener("change", loadDistricts);
-    dist.addEventListener("change", loadUpazilas);
+    dist.addEventListener("change", () => { loadUpazilas(); loadAssignedUpazilas(); });
     loadDistricts();
   }
   // ---- Add-member form: role decides which area fields show and who can be the manager
@@ -44,9 +67,16 @@
       row("division").style.display = r ? "" : "none";
       row("district").style.display = (r === "DISTRICT_SALES" || r === "UPAZILA_SALES") ? "" : "none";
       row("upazila").style.display = r === "UPAZILA_SALES" ? "" : "none";
+      if (row("assigned_upazilas")) {
+        row("assigned_upazilas").style.display = (r === "DIV_SALES" || r === "DISTRICT_SALES") ? "" : "none";
+      }
     };
     const loadParents = async () => fill(parent, role.value ? await get("/users/parents/?role=" + role.value) : [], "---------", true);
-    role.addEventListener("change", () => { toggle(); loadParents(); });
+    role.addEventListener("change", () => {
+      toggle();
+      loadParents();
+      if (div && (role.value === "DISTRICT_SALES" || role.value === "DIV_SALES")) loadDistricts();
+    });
     toggle(); loadParents();
   }
 
