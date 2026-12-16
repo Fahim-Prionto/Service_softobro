@@ -989,6 +989,15 @@ msgstr "নির্বাচিত ভূমিকার জন্য এই �
 msgid "Division is required for this role."
 msgstr "এই ভূমিকার জন্য বিভাগ আবশ্যক।"
 
+msgid "Managed divisions"
+msgstr "পরিচালিত বিভাগসমূহ"
+
+msgid "Choose one or more divisions for this manager."
+msgstr "এই ম্যানেজারের জন্য এক বা একাধিক বিভাগ নির্বাচন করুন।"
+
+msgid "Choose at least one division."
+msgstr "কমপক্ষে একটি বিভাগ নির্বাচন করুন।"
+
 msgid "District is required for this role."
 msgstr "এই ভূমিকার জন্য জেলা আবশ্যক।"
 
@@ -997,6 +1006,9 @@ msgstr "এই ভূমিকার জন্য উপজেলা আবশ�
 
 msgid "The area must be inside the manager's division."
 msgstr "এলাকাটি ম্যানেজারের বিভাগের মধ্যে হতে হবে।"
+
+msgid "The area must be inside the manager's divisions."
+msgstr "এলাকাটি ম্যানেজারের বিভাগগুলোর মধ্যে হতে হবে।"
 
 msgid "Language"
 msgstr "ভাষা"

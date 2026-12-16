@@ -78,6 +78,46 @@ class HierarchyTests(TestCase):
         self.make("DIV_SALES", mgr, division=self.dhaka)
         self.assertFalse(User.objects.filter(role="DIV_SALES").exists())
 
+    def test_manager_can_manage_multiple_divisions_and_create_sales_within_them(self):
+        extra = Division.objects.create(name_en="Sylhet", name_bn="সিলেট", code="3")
+        self.login("admin")
+        form_response = self.client.get(reverse("user_create"))
+        self.assertContains(form_response, 'id="id_managed_divisions_0"')
+        response = self.client.post(reverse("user_create"), {
+            "first_name": "Multi Division Manager", "phone": "01710000001",
+            "password": "pass12345", "role": "DIV_MANAGER", "reports_to": self.admin.pk,
+            "managed_divisions": [self.dhaka.pk, self.ctg.pk],
+        })
+        self.assertEqual(response.status_code, 302)
+        manager = User.objects.get(phone="01710000001")
+        self.assertSetEqual(set(manager.divisions_managed()), {self.dhaka, self.ctg})
+        self.assertIn("Dhaka", manager.area_display)
+        self.assertIn("Chattogram", manager.area_display)
+        chattogram_district = District.objects.create(
+            division=self.ctg, name_en="Rangamati", name_bn="রাঙামাটি", code="3")
+
+        self.login(manager.username)
+        map_response = self.client.get(reverse("visit_map"))
+        self.assertSetEqual(
+            {row["d"].division for row in map_response.context["coverage"]},
+            {self.gazipur.division, self.narayanganj.division, chattogram_district.division},
+        )
+        valid = self.client.post(reverse("user_create"), {
+            "first_name": "Chattogram Sales", "phone": "01710000002",
+            "password": "pass12345", "role": "DIV_SALES", "reports_to": manager.pk,
+            "division": self.ctg.pk, "managed_divisions": [extra.pk],
+        })
+        self.assertEqual(valid.status_code, 302)
+        sales_user = User.objects.get(phone="01710000002")
+        self.assertEqual(sales_user.division, self.ctg)
+        self.assertFalse(sales_user.managed_divisions.exists())
+        self.client.post(reverse("user_create"), {
+            "first_name": "Sylhet Sales", "phone": "01710000003",
+            "password": "pass12345", "role": "DIV_SALES", "reports_to": manager.pk,
+            "division": extra.pk,
+        })
+        self.assertFalse(User.objects.filter(phone="01710000003").exists())
+
     def test_division_and_district_sales_can_have_multiple_upazilas(self):
         self.login("admin")
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)

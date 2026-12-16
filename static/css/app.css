@@ -43,6 +43,7 @@ main>h2,.page-title {font-size:28px;letter-spacing:-.7px;margin:0 0 4px}
 input,select,textarea {width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg-elev);color:var(--fg);font:inherit;outline:none;transition:.15s ease}
 input:focus,select:focus,textarea:focus {border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
 input[type=checkbox] {width:auto;min-height:auto;accent-color:var(--pri)}.err {color:var(--err);font-size:13px;margin-top:5px}
+.division-checkboxes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}.division-checkboxes label{display:flex!important;align-items:center;gap:7px;font-weight:500!important;margin:0!important}
 .assigned-upazila-controls{display:flex;align-items:center;gap:8px}.assigned-upazila-controls select{flex:1;min-width:0}
 .selected-assigned-upazilas{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .selected-assigned-upazila{display:inline-flex;align-items:center;gap:8px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}

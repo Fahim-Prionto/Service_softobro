@@ -144,8 +144,13 @@ class Command(BaseCommand):
                     errors.append("owner not found")
                 elif not owner.is_active:
                     errors.append("owner account is inactive")
-                elif division and owner.division_id and owner.division_id != division.pk:
-                    errors.append("client area must be inside the owner's division")
+                elif division:
+                    if owner.role == User.Role.DIV_MANAGER:
+                        owns_division = owner.divisions_managed().filter(pk=division.pk).exists()
+                    else:
+                        owns_division = not owner.division_id or owner.division_id == division.pk
+                    if not owns_division:
+                        errors.append("client area must be inside the owner's divisions")
 
             client_type_value = text(first(row, "client_type", "type"))
             status_value = text(first(row, "status"))

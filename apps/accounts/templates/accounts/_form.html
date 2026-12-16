@@ -12,6 +12,8 @@
      data-empty-label="{% trans 'No upazilas added yet.' %}"
      data-remove-label="{% trans 'Remove' %}"></div>
 </div>{{ f }}
+{% elif f.name == "managed_divisions" %}
+<label>{% trans f.label %}</label><div class="division-checkboxes">{{ f }}</div>
 {% else %}<label for="{{ f.id_for_label }}">{% trans f.label %}</label>{{ f }}{% endif %}
 {% if f.help_text %}<small>{% trans f.help_text %}</small>{% endif %}
 {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}

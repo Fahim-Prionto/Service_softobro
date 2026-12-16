@@ -277,11 +277,19 @@ class Command(BaseCommand):
                     parent_active = parent.is_active
                 if not parent_active:
                     item["errors"].append("parent account is inactive")
-                parent_division_id = (parent["division"].id if isinstance(parent, dict) and parent["division"]
-                                      else None if isinstance(parent, dict)
-                                      else parent.division_id)
-                if item["division"] and parent_division_id and parent_division_id != item["division"].id:
-                    item["errors"].append("area must be inside the manager's division")
+                if item["division"]:
+                    if isinstance(parent, dict):
+                        parent_division_ids = (
+                            {parent["division"].id} if parent["division"] else set()
+                        )
+                    elif parent.role == User.Role.DIV_MANAGER:
+                        parent_division_ids = set(
+                            parent.divisions_managed().values_list("pk", flat=True))
+                    else:
+                        parent_division_ids = {parent.division_id} if parent.division_id else set()
+                    if (parent_role == User.Role.DIV_MANAGER or parent_division_ids) and \
+                       item["division"].id not in parent_division_ids:
+                        item["errors"].append("area must be inside the manager's divisions")
 
             if item["errors"]:
                 issues.append(f"Row {item['index']}: " + "; ".join(dict.fromkeys(item["errors"])))
@@ -354,6 +362,8 @@ class Command(BaseCommand):
                     user.must_change_password = True
                     user.set_password(password)
                     user.save()
+                    if item["role"] == User.Role.DIV_MANAGER and item["division"]:
+                        user.managed_divisions.add(item["division"])
                     created_by_index[item["index"]] = user
                 log(None, "USER_IMPORT", summary=f"Imported {len(planned)} user(s)",
                     dry_run=False, total=len(rows), created=len(planned), invalid=0,

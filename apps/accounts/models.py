@@ -63,6 +63,8 @@ class User(AbstractUser):
     two_factor_enabled = models.BooleanField(default=False)
 
     division = models.ForeignKey("geo.Division", null=True, blank=True, on_delete=models.PROTECT)
+    managed_divisions = models.ManyToManyField(
+        "geo.Division", blank=True, related_name="managers")
     district = models.ForeignKey("geo.District", null=True, blank=True, on_delete=models.PROTECT)
     upazila = models.ForeignKey("geo.Upazila", null=True, blank=True, on_delete=models.PROTECT)
     assigned_upazilas = models.ManyToManyField(
@@ -102,6 +104,14 @@ class User(AbstractUser):
     def valid_parents_for(self, role):
         return self.visible_users().filter(role__in=self.ALLOWED_PARENT.get(role, []), is_active=True)
 
+    def divisions_managed(self):
+        divisions = self.managed_divisions.all()
+        if self.role == self.Role.DIV_MANAGER and not divisions.exists() and self.division_id:
+            from apps.geo.models import Division
+
+            return Division.objects.filter(pk=self.division_id)
+        return divisions
+
     def can_manage(self, target):
         return self.pk != target.pk and (
             self.role == self.Role.SUPER_ADMIN or target.path.startswith(self.path))
@@ -121,7 +131,14 @@ class User(AbstractUser):
             getattr(upazila, name_field) for upazila in self.assigned_upazilas.all()
         ]
         parts = [", ".join(assigned_names)]
-        parts.extend(getattr(place, name_field) for place in (self.upazila, self.district, self.division) if place)
+        if self.role == self.Role.DIV_MANAGER:
+            divisions = list(self.divisions_managed())
+            parts.extend(getattr(division, name_field) for division in divisions)
+        else:
+            parts.extend(
+                getattr(place, name_field)
+                for place in (self.upazila, self.district, self.division) if place
+            )
         return ", ".join(part for part in parts if part) or "Bangladesh (all)"
 
     @property

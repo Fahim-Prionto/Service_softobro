@@ -204,7 +204,9 @@ def visit_map(request):
     me = request.user
     qs, d_from, d_to = _map_qs(request)
     districts = District.objects.select_related("division")
-    if me.role != "SUPER_ADMIN" and me.division_id:
+    if me.role == "DIV_MANAGER":
+        districts = districts.filter(division__in=me.divisions_managed())
+    elif me.role != "SUPER_ADMIN" and me.division_id:
         districts = districts.filter(division_id=me.division_id)
     counts = dict(qs.order_by().values_list("client__district").annotate(n=Count("id")))
     coverage = [{"d": d, "n": counts.get(d.pk, 0)} for d in districts.order_by("division__name_en", "name_en")]

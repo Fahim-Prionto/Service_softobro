@@ -14,7 +14,7 @@ from django.contrib.auth.password_validation import validate_password
 
 from .backends import user_for_identifier
 from .models import TwoFactorSettings, User
-from apps.geo.models import Upazila
+from apps.geo.models import Division, Upazila
 
 R = User.Role
 BD_PHONE = re.compile(r"(?:\+?88)?(01[3-9]\d{8})")
@@ -118,6 +118,11 @@ class PhoneMixin:
 class UserCreateForm(PhoneMixin, forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput, min_length=8,
                                help_text=_("Initial password (min 8 characters). The user can change it."))
+    managed_divisions = forms.ModelMultipleChoiceField(
+        queryset=Division.objects.all(), required=False, label=_("Managed divisions"),
+        help_text=_("Choose one or more divisions for this manager."),
+        widget=forms.CheckboxSelectMultiple,
+    )
     assigned_upazilas = forms.ModelMultipleChoiceField(
         queryset=Upazila.objects.none(), required=False, label=_("Assigned upazilas"),
         help_text=_("Choose a division or district first, then add one or more upazilas."),
@@ -127,7 +132,8 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "phone", "email", "nid", "address", "joining_date",
-                  "photo", "role", "reports_to", "division", "district", "upazila", "assigned_upazilas"]
+                  "photo", "role", "reports_to", "division", "managed_divisions",
+                  "district", "upazila", "assigned_upazilas"]
         labels = {
             "first_name": _("First name"), "last_name": _("Last name"), "phone": _("Phone"),
             "email": _("Email"), "nid": _("NID"), "address": _("Address"),
@@ -148,6 +154,8 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
         for f in ("division", "district", "upazila"):
             self.fields[f].required = False
         role = self.data.get("role") if self.is_bound else self.initial.get("role")
+        if creator.role == R.DIV_MANAGER:
+            self.fields["division"].queryset = creator.divisions_managed()
         division_id = self.data.get("division") if self.is_bound else self.initial.get("division")
         district_id = self.data.get("district") if self.is_bound else self.initial.get("district")
         try:
@@ -173,32 +181,49 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
     def clean(self):
         d = super().clean()
         role, parent = d.get("role"), d.get("reports_to")
-        if not role or not parent:
+        if not role:
             return d
-        if not self.creator.valid_parents_for(role).filter(pk=parent.pk).exists():
+        if parent and not self.creator.valid_parents_for(role).filter(pk=parent.pk).exists():
             self.add_error("reports_to", _("This person cannot be the manager for the chosen role."))
         div, dist, upa = d.get("division"), d.get("district"), d.get("upazila")
+        managed_divisions = list(d.get("managed_divisions", Division.objects.none()))
         assigned_upazilas = d.get("assigned_upazilas")
         if role not in (R.DIV_SALES, R.DISTRICT_SALES):
             assigned_upazilas = Upazila.objects.none()
-        if role in (R.DIV_MANAGER, R.DIV_SALES):
-            if not div:
-                self.add_error("division", _("Division is required for this role."))
+        if role == R.DIV_MANAGER:
+            if not managed_divisions and div:
+                managed_divisions = [div]
+            if not managed_divisions:
+                self.add_error("managed_divisions", _("Choose at least one division."))
+            div = managed_divisions[0] if managed_divisions else None
             dist = upa = None
-        elif role == R.DISTRICT_SALES:
-            if not dist:
-                self.add_error("district", _("District is required for this role."))
-            else:
-                div, upa = dist.division, None
-        elif role == R.UPAZILA_SALES:
-            if not upa:
-                self.add_error("upazila", _("Upazila is required for this role."))
-            else:
-                dist = upa.district
-                div = dist.division
-        if div and parent.division_id and parent.division_id != div.id:
-            self.add_error("reports_to", _("The area must be inside the manager's division."))
-        d.update(division=div, district=dist, upazila=upa, assigned_upazilas=assigned_upazilas)
+        else:
+            managed_divisions = []
+            if role == R.DIV_SALES:
+                if not div:
+                    self.add_error("division", _("Division is required for this role."))
+                dist = upa = None
+            elif role == R.DISTRICT_SALES:
+                if not dist:
+                    self.add_error("district", _("District is required for this role."))
+                else:
+                    div, upa = dist.division, None
+            elif role == R.UPAZILA_SALES:
+                if not upa:
+                    self.add_error("upazila", _("Upazila is required for this role."))
+                else:
+                    dist = upa.district
+                    div = dist.division
+        if parent and div:
+            if parent.role == R.DIV_MANAGER:
+                if not parent.divisions_managed().filter(pk=div.pk).exists():
+                    self.add_error("reports_to", _("The area must be inside the manager's divisions."))
+            elif parent.division_id and parent.division_id != div.id:
+                self.add_error("reports_to", _("The area must be inside the manager's division."))
+        d.update(
+            division=div, managed_divisions=managed_divisions,
+            district=dist, upazila=upa, assigned_upazilas=assigned_upazilas,
+        )
         return d
 
     def save(self, commit=True):
@@ -207,6 +232,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
         user.set_password(self.cleaned_data["password"])
         user.must_change_password = True
         user.save()
+        user.managed_divisions.set(self.cleaned_data["managed_divisions"])
         user.assigned_upazilas.set(self.cleaned_data["assigned_upazilas"])
         return user
 
