@@ -10,7 +10,7 @@
 <div class="card scroll"><table class="grid"><tr><th>Name</th><th>Role</th>{% for k, l in metrics %}<th>{{ l }}</th>{% endfor %}</tr>
 {% for r in team_rows %}<tr><td>{{ r.u.display_name }}</td><td>{{ r.u.get_role_display }}</td>
 {% for c in r.cells %}<td>{{ c.actual|floatformat:"-2" }}{% if c.target %} / {{ c.target|floatformat:"-2" }} <span class="tag {% if c.pct >= 100 %}ok{% endif %}">{{ c.pct }}%</span>{% endif %}</td>{% endfor %}</tr>
-{% empty %}<tr><td colspan="6" class="muted">{% trans "No team members." %}</td></tr>{% endfor %}</table></div>
+{% empty %}<tr><td colspan="7" class="muted">{% trans "No team members." %}</td></tr>{% endfor %}</table></div>
 <p class="pager">{% if page.has_previous %}<a href="?ym={{ ym }}&q={{ q }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
 {% if page.has_next %}<a href="?ym={{ ym }}&q={{ q }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}</p>{% endif %}
 {% endblock %}

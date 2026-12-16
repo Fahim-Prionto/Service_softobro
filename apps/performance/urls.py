@@ -15,5 +15,4 @@ urlpatterns = [
     path("commission/<int:pk>/paid/", v.commission_paid, name="commission_paid"),
     path("commission/<int:pk>/slip/", v.commission_slip, name="commission_slip"),
     path("commission/settings/", v.commission_settings, name="commission_settings"),
-    path("commission/slabs/<int:pk>/delete/", v.slab_delete, name="slab_delete"),
 ]

@@ -62,12 +62,13 @@ Use the templates in `deploy/samples/` and follow [deploy/PILOT.md](deploy/PILOT
 ## Step 4 notes
 - Run `python manage.py migrate` (new app: performance).
 - Sales: a salesperson records a sale; a manager above approves or rejects it (reason required). Approving marks the client as Won. Only managers update the collected amount.
-- Targets: managers set monthly targets for their team (visits, new clients, deals won, revenue) on one grid page. Progress is computed live.
+- Targets: managers set monthly targets for their team (visits, completed follow-ups, new clients, deals won, revenue) on one grid page. Progress is computed live.
+- Dashboard: monthly sales, targets, visits, completed follow-ups, new clients, and recorded commissions can be filtered by month and assigned area/role/employee. Super Admins see nationwide and division performance; managers see only their own reporting tree. Completed follow-ups count toward a target only when marked done, not when merely scheduled.
 - Commission (Super Admin: Commission > Rates and settings):
-  - Same slabs for all sales roles. The highest slab reached by revenue-target achievement sets the rate on the whole sales base. Placeholder slabs: 0% -> 3%, 100% -> 5%. Someone with no revenue target is paid the 0% slab.
-  - Managers earn an override % on the whole base of everyone below them (placeholders: Divisional Sales 1%, Divisional Manager 0.5%).
+  - Divisional Sales (Team Leader), District Sales, and Upazila Sales earn 5% of their own approved sales after reaching at least 80% of their monthly revenue target.
+  - Divisional Managers earn 2% of their division's approved sales, including their own sales, after reaching at least 80% of the revenue target assigned to the manager.
   - Basis: sale amount or amount collected (setting; default sale amount).
-  - Run "Calculate" for a month on the Commission > My team page, or `python manage.py calculate_commission --year 2026 --month 12` (suitable for a cron job).
+  - Commission percentages and the eligibility threshold can be changed in settings. Run "Calculate" for a month on the Commission > My team page, or `python manage.py calculate_commission --year 2026 --month 12` (suitable for a cron job).
   - Recalculation never changes records marked Paid, and sales in a paid month can no longer be approved or changed.
 
 ## Step 5 notes
@@ -76,5 +77,5 @@ Use the templates in `deploy/samples/` and follow [deploy/PILOT.md](deploy/PILOT
 - Excel export: "Export Excel" button on Visits, Clients, Sales, Commission, Team reports and the Audit log. Exports follow the same filters and the same scope as the screen (nobody can export more than they can see), cap at 50,000 rows, and are written to the audit log. Text starting with = + - @ is neutralised so Excel does not run it as a formula.
 - Visit map (Visits > Map): visits as points, dashed route per person per day, and a coverage table showing districts with no visits. Uses Leaflet and OpenStreetMap tiles (internet needed; OSM's free tile server is fine for light use, switch to a paid tile provider if usage is heavy).
 - Visit correction: a manager above the salesperson can correct notes, outcome, next action and person-met details of a completed visit. A reason is required. Times, GPS and photos can never be changed. Before/after values go in the audit log.
-- Audit log (Super Admin only): logins and failed logins, user create/edit/activate/deactivate, sale approvals, collected amounts, targets, commission calculation/payment/settings/slabs, report reviews, visit corrections, exports. Rows cannot be edited or deleted in the app or admin.
+- Audit log (Super Admin only): logins and failed logins, user create/edit/activate/deactivate, sale approvals, collected amounts, targets, commission calculation/payment/settings, report reviews, visit corrections, exports. Rows cannot be edited or deleted in the app or admin.
 - Behind Nginx, set USE_X_FORWARDED_FOR=1 so the audit log records the real client IP.

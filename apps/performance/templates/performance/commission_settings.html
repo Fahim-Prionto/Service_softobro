@@ -1,15 +1,7 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
 <h2>{% trans "Commission rates and settings" %}</h2>
 <form method="post" class="card narrow">{% csrf_token %}<input type="hidden" name="action" value="settings">
-<h3>{% trans "General" %}</h3>{% include "accounts/_form.html" with form=sform %}<button class="btn">{% trans "Save settings" %}</button>
-<p class="muted">{% trans "Managers earn the override % on the whole base of everyone below them." %}</p></form>
-<h3>{% trans "Commission slabs (same for all sales roles)" %}</h3>
-<div class="card scroll"><table class="grid"><tr><th>{% trans "When target achievement is at least" %}</th><th>{% trans "Rate on the whole sales base" %}</th><th></th></tr>
-{% for s in slabs %}<tr><td>{{ s.achievement_from_pct|floatformat:"-2" }}%</td><td>{{ s.rate_pct|floatformat:"-2" }}%</td>
-<td><form method="post" action="{% url 'slab_delete' s.pk %}" class="inline">{% csrf_token %}<button class="link">{% trans "Delete" %}</button></form></td></tr>
-{% empty %}<tr><td colspan="3" class="muted">{% trans "No slabs - everyone earns 0%." %}</td></tr>{% endfor %}</table></div>
-<form method="post" class="card narrow">{% csrf_token %}<input type="hidden" name="action" value="slab">
-{% include "accounts/_form.html" with form=slab_form %}<button class="btn">{% trans "Add slab" %}</button></form>
-<p class="muted">{% trans "Example: a slab at 0% earning 3% and a slab at 100% earning 5%. Someone at 120% of target earns 5% on all their sales. Anyone without a revenue target is paid the 0% slab. Changes apply when you recalculate a month." %}</p>
+<h3>{% trans "Commission policy" %}</h3>{% include "accounts/_form.html" with form=sform %}<button class="btn">{% trans "Save settings" %}</button>
+<p class="muted">{% trans "Sales roles (Divisional Sales, District Sales, and Upazila Sales) earn the configured rate on their own approved sales after reaching the minimum target achievement. Divisional Managers earn the manager rate on their division's approved sales, including their own sales, after reaching their assigned division revenue target. Changes apply when you recalculate a month; paid records stay unchanged." %}</p></form>
 <p><a href="{% url 'commission_list' %}">{% trans "Back" %}</a></p>
 {% endblock %}

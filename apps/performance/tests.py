@@ -7,9 +7,10 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.clients.models import Client
+from apps.followups.models import FollowUp
 from apps.geo.models import District, Division, Upazila
 from .models import CommissionRecord, CommissionSettings, Sale, Target
-from .services import calculate_month
+from .services import calculate_month, month_actuals
 
 
 class CommissionTests(TestCase):
@@ -45,23 +46,72 @@ class CommissionTests(TestCase):
     def rec(self, user):
         return CommissionRecord.objects.filter(user=user, year=self.y, month=self.m).first()
 
-    def test_slabs_overrides_and_basis(self):
-        Target.objects.create(user=self.up, set_by=self.ds, metric="REVENUE", year=self.y, month=self.m, value=100000)
-        s_up = self.sale(self.up, 120000)
-        self.sale(self.dsales, 50000)                         # no target -> lowest slab
+    def test_commission_threshold_and_division_manager_calculation(self):
+        settings = CommissionSettings.load()
+        self.assertEqual(
+            (settings.sales_commission_pct, settings.minimum_achievement_pct,
+             settings.div_manager_commission_pct),
+            (Decimal("5.00"), Decimal("80.00"), Decimal("2.00")),
+        )
+        for user, target in ((self.up, 100000), (self.dsales, 100000),
+                             (self.ds, 100000), (self.mgr, 300000)):
+            Target.objects.create(
+                user=user, set_by=self.admin, metric=Target.Metric.REVENUE,
+                year=self.y, month=self.m, value=target,
+            )
+        self.sale(self.up, 80000)
+        self.sale(self.dsales, 70000)
+        self.sale(self.ds, 80000)
+        self.sale(self.mgr, 10000)
         calculate_month(self.y, self.m)
-        self.assertEqual(self.rec(self.up).total, Decimal("6000.00"))       # 120% -> 5% of 120,000
-        self.assertEqual(self.rec(self.dsales).total, Decimal("1500.00"))   # 3% of 50,000
-        self.assertEqual(self.rec(self.ds).total, Decimal("1700.00"))       # 1% override on 170,000
-        self.assertEqual(self.rec(self.mgr).total, Decimal("850.00"))       # 0.5% override
+        self.assertEqual(self.rec(self.up).total, Decimal("4000.00"))       # 80% exactly qualifies at 5%
+        self.assertIsNone(self.rec(self.dsales))                            # 70% does not qualify
+        self.assertEqual(self.rec(self.ds).total, Decimal("4000.00"))       # divisional sales role is team leader
+        manager_record = self.rec(self.mgr)
+        self.assertEqual(manager_record.team_base, Decimal("240000.00"))    # includes manager's own approved sales
+        self.assertEqual(manager_record.achievement_pct, Decimal("80.00"))
+        self.assertEqual(manager_record.total, Decimal("4800.00"))          # 2% of full division sales
         self.assertIsNone(self.rec(self.admin))
-        # switch to collected basis
-        CommissionSettings.objects.update(basis="COLLECTED")
-        Sale.objects.filter(pk=s_up.pk).update(collected_amount=60000)
+
+    def test_commission_basis_controls_eligibility_and_amount(self):
+        Target.objects.create(
+            user=self.up, set_by=self.ds, metric=Target.Metric.REVENUE,
+            year=self.y, month=self.m, value=100000,
+        )
+        self.sale(self.up, 120000, collected=60000)
         calculate_month(self.y, self.m)
-        self.assertEqual(self.rec(self.up).total, Decimal("1800.00"))       # 60% -> 3% of 60,000
-        self.assertEqual(self.rec(self.ds).total, Decimal("600.00"))
-        self.assertIsNone(self.rec(self.dsales))                            # nothing collected -> stale record removed
+        self.assertEqual(self.rec(self.up).total, Decimal("6000.00"))
+        CommissionSettings.objects.update(basis="COLLECTED")
+        calculate_month(self.y, self.m)
+        self.assertIsNone(self.rec(self.up))                                # 60% collected is below the gate
+
+    def test_super_admin_can_update_policy_and_percentages_are_bounded(self):
+        self.login("admin")
+        response = self.client.post(reverse("commission_settings"), {
+            "action": "settings",
+            "basis": CommissionSettings.Basis.SALE,
+            "sales_commission_pct": "6.5",
+            "minimum_achievement_pct": "85",
+            "div_manager_commission_pct": "2.5",
+        })
+        self.assertEqual(response.status_code, 302)
+        settings = CommissionSettings.load()
+        self.assertEqual(
+            (settings.sales_commission_pct, settings.minimum_achievement_pct,
+             settings.div_manager_commission_pct),
+            (Decimal("6.50"), Decimal("85.00"), Decimal("2.50")),
+        )
+
+        response = self.client.post(reverse("commission_settings"), {
+            "action": "settings",
+            "basis": CommissionSettings.Basis.SALE,
+            "sales_commission_pct": "101",
+            "minimum_achievement_pct": "85",
+            "div_manager_commission_pct": "2.5",
+        })
+        self.assertEqual(response.status_code, 200)
+        settings.refresh_from_db()
+        self.assertEqual(settings.sales_commission_pct, Decimal("6.50"))
 
     def test_pending_sales_do_not_count(self):
         self.sale(self.up, 100000, status="PENDING")
@@ -90,6 +140,10 @@ class CommissionTests(TestCase):
         s.refresh_from_db(); self.assertEqual(s.collected_amount, 20000)
 
     def test_paid_month_is_locked(self):
+        Target.objects.create(
+            user=self.up, set_by=self.ds, metric=Target.Metric.REVENUE,
+            year=self.y, month=self.m, value=100000,
+        )
         self.sale(self.up, 100000)
         self.login("admin")
         self.client.post(reverse("commission_calculate"), {"ym": self.ym})
@@ -115,17 +169,43 @@ class CommissionTests(TestCase):
         self.sale(self.up, 120000)
         self.assertContains(self.client.get(reverse("targets")), "120%")
 
+    def test_followup_target_counts_completed_contacts_not_reminders(self):
+        client = Client.objects.create(name="Follow-up client", division=self.div, district=self.dist, owner=self.up)
+        FollowUp.objects.create(
+            client=client, assigned_to=self.up, assigned_by=self.ds,
+            due_date=timezone.localdate(), status=FollowUp.Status.DONE, completed_at=timezone.now(),
+        )
+        FollowUp.objects.create(
+            client=client, assigned_to=self.up, assigned_by=self.ds,
+            due_date=timezone.localdate(),
+        )
+        Target.objects.create(
+            user=self.up, set_by=self.ds, metric=Target.Metric.FOLLOWUPS,
+            year=self.y, month=self.m, value=10,
+        )
+
+        self.assertEqual(month_actuals([self.up.pk], self.y, self.m)[self.up.pk]["FOLLOWUPS"], 1)
+        self.login("up")
+        response = self.client.get(reverse("targets"))
+        followups = next(
+            row for row in response.context["mine"] if row["metric"] == Target.Metric.FOLLOWUPS)
+        self.assertEqual((followups["actual"], followups["target"], followups["pct"]), (1, 10, 10))
+
     def test_permissions_and_visibility(self):
+        Target.objects.create(
+            user=self.up, set_by=self.ds, metric=Target.Metric.REVENUE,
+            year=self.y, month=self.m, value=100000,
+        )
         self.sale(self.up, 100000)
         calculate_month(self.y, self.m)
         self.login("up")
         self.assertEqual(self.client.get(reverse("commission_settings")).status_code, 403)
         self.assertEqual(self.client.post(reverse("commission_calculate"), {"ym": self.ym}).status_code, 403)
-        self.assertContains(self.client.get(reverse("commission_list")), "3000.00")
+        self.assertContains(self.client.get(reverse("commission_list")), "5000.00")
         self.login("dsales")
-        self.assertNotContains(self.client.get(reverse("commission_list")), "3000.00")
+        self.assertNotContains(self.client.get(reverse("commission_list")), "5000.00")
         self.login("ds")
-        self.assertContains(self.client.get(reverse("commission_list") + f"?scope=team&ym={self.ym}"), "3000.00")
+        self.assertContains(self.client.get(reverse("commission_list") + f"?scope=team&ym={self.ym}"), "5000.00")
 
     def test_commission_slip_is_scoped_to_user_and_managers(self):
         record = CommissionRecord.objects.create(

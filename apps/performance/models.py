@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 class Target(models.Model):
     class Metric(models.TextChoices):
         VISITS = "VISITS", _("Completed visits")
+        FOLLOWUPS = "FOLLOWUPS", _("Completed follow-ups")
         NEW_CLIENTS = "NEW_CLIENTS", _("New clients")
         DEALS_WON = "DEALS_WON", _("Deals won")
         REVENUE = "REVENUE", _("Revenue (BDT)")
@@ -53,25 +54,15 @@ class CommissionSettings(models.Model):
 
     basis = models.CharField(max_length=10, choices=Basis.choices, default=Basis.SALE,
                              help_text="What commission and revenue targets are measured on.")
-    override_div_sales_pct = models.DecimalField("Divisional Sales override %", max_digits=5, decimal_places=2, default=1)
-    override_div_manager_pct = models.DecimalField("Divisional Manager override %", max_digits=5, decimal_places=2, default=0.5)
+    sales_commission_pct = models.DecimalField("Sales commission %", max_digits=5, decimal_places=2, default=5)
+    minimum_achievement_pct = models.DecimalField(
+        "Minimum target achievement %", max_digits=5, decimal_places=2, default=80)
+    div_manager_commission_pct = models.DecimalField(
+        "Divisional Manager division commission %", max_digits=5, decimal_places=2, default=2)
 
     @classmethod
     def load(cls):
-        obj, created = cls.objects.get_or_create(pk=1)
-        if created and not CommissionSlab.objects.exists():     # placeholder slabs; Super Admin can change them
-            CommissionSlab.objects.bulk_create([CommissionSlab(achievement_from_pct=0, rate_pct=3),
-                                                CommissionSlab(achievement_from_pct=100, rate_pct=5)])
-        return obj
-
-
-class CommissionSlab(models.Model):
-    """Same slabs for every sales role. The highest slab reached sets the rate on the whole base."""
-    achievement_from_pct = models.DecimalField("From target achievement %", max_digits=6, decimal_places=2, unique=True)
-    rate_pct = models.DecimalField("Commission rate %", max_digits=5, decimal_places=2)
-
-    class Meta:
-        ordering = ["achievement_from_pct"]
+        return cls.objects.get_or_create(pk=1)[0]
 
 
 class CommissionRecord(models.Model):

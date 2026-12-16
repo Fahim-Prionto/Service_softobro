@@ -14,8 +14,8 @@ from apps.accounts.exports import xlsx_response
 from apps.accounts.models import User
 from apps.audit.services import log
 from apps.notifications.services import notify_sale_decision
-from .forms import SaleForm, SettingsForm, SlabForm
-from .models import CommissionRecord, CommissionSettings, CommissionSlab, Sale, Target
+from .forms import SaleForm, SettingsForm
+from .models import CommissionRecord, CommissionSettings, Sale, Target
 from .services import calculate_month, locked, month_actuals
 from .utils import month_bounds, parse_ym
 
@@ -288,33 +288,18 @@ def commission_paid_all(request):
 def commission_settings(request):
     _admin_only(request.user)
     cfg = CommissionSettings.load()
-    sform, slab_form = SettingsForm(instance=cfg), SlabForm()
+    sform = SettingsForm(instance=cfg)
     if request.method == "POST":
-        if request.POST.get("action") == "settings":
-            sform = SettingsForm(request.POST, instance=cfg)
-            if sform.is_valid():
-                sform.save()
-                log(request, "COMMISSION_SETTINGS", cfg, "Changed commission settings", fields=sform.changed_data,
-                    basis=sform.cleaned_data["basis"], div_sales=sform.cleaned_data["override_div_sales_pct"],
-                    div_manager=sform.cleaned_data["override_div_manager_pct"])
-                messages.success(request, _("Settings saved. Recalculate a month to apply them."))
-                return redirect("commission_settings")
-        else:
-            slab_form = SlabForm(request.POST)
-            if slab_form.is_valid():
-                slab_form.save()
-                log(request, "SLAB_ADD", None, f"Added slab {slab_form.cleaned_data['achievement_from_pct']}% -> {slab_form.cleaned_data['rate_pct']}%")
-                messages.success(request, _("Slab added. Recalculate a month to apply it."))
-                return redirect("commission_settings")
-    return render(request, "performance/commission_settings.html", {
-        "sform": sform, "slab_form": slab_form, "slabs": CommissionSlab.objects.all()})
-
-
-@login_required
-@require_POST
-def slab_delete(request, pk):
-    _admin_only(request.user)
-    slab = get_object_or_404(CommissionSlab, pk=pk)
-    log(request, "SLAB_DELETE", None, f"Deleted slab {slab.achievement_from_pct}% -> {slab.rate_pct}%")
-    slab.delete()
-    return redirect("commission_settings")
+        if request.POST.get("action") != "settings":
+            raise PermissionDenied
+        sform = SettingsForm(request.POST, instance=cfg)
+        if sform.is_valid():
+            sform.save()
+            log(request, "COMMISSION_SETTINGS", cfg, "Changed commission settings", fields=sform.changed_data,
+                basis=sform.cleaned_data["basis"],
+                sales_commission=sform.cleaned_data["sales_commission_pct"],
+                minimum_achievement=sform.cleaned_data["minimum_achievement_pct"],
+                div_manager_commission=sform.cleaned_data["div_manager_commission_pct"])
+            messages.success(request, _("Settings saved. Recalculate a month to apply them."))
+            return redirect("commission_settings")
+    return render(request, "performance/commission_settings.html", {"sform": sform})

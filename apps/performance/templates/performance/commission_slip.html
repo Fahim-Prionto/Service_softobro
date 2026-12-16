@@ -17,8 +17,8 @@ th{width:58%;font-weight:600;background:#f4f6f8}.total{font-weight:bold;font-siz
 <tr><th>{% trans "Achievement" %}</th><td>{% if record.achievement_pct is not None %}{{ record.achievement_pct|floatformat:2 }}%{% else %}—{% endif %}</td></tr>
 <tr><th>{% trans "Rate" %}</th><td>{{ record.personal_rate|floatformat:"-2" }}%</td></tr>
 <tr><th>{% trans "Personal commission" %}</th><td>{{ record.personal_commission|floatformat:2 }} BDT</td></tr>
-<tr><th>{% trans "Team base" %}</th><td>{{ record.team_base|floatformat:2 }} BDT</td></tr>
-<tr><th>{% trans "Override" %}</th><td>{{ record.override_commission|floatformat:2 }} BDT ({{ record.override_rate|floatformat:"-2" }}%)</td></tr>
+<tr><th>{% trans "Team / division base" %}</th><td>{{ record.team_base|floatformat:2 }} BDT</td></tr>
+<tr><th>{% trans "Team / division commission" %}</th><td>{{ record.override_commission|floatformat:2 }} BDT ({{ record.override_rate|floatformat:"-2" }}%)</td></tr>
 <tr class="total"><th>{% trans "Total" %}</th><td>{{ record.total|floatformat:2 }} BDT</td></tr>
 <tr><th>{% trans "Status" %}</th><td>{{ record.get_status_display }}</td></tr>
 </table>

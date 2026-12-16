@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.clients.models import Client
-from .models import CommissionSettings, CommissionSlab, Sale
+from .models import CommissionSettings, Sale
 
 
 class SaleForm(forms.ModelForm):
@@ -35,29 +35,27 @@ class SaleForm(forms.ModelForm):
 class SettingsForm(forms.ModelForm):
     class Meta:
         model = CommissionSettings
-        fields = ["basis", "override_div_sales_pct", "override_div_manager_pct"]
+        fields = [
+            "basis", "sales_commission_pct", "minimum_achievement_pct", "div_manager_commission_pct",
+        ]
         labels = {
             "basis": _("Commission basis"),
-            "override_div_sales_pct": _("Divisional Sales override %"),
-            "override_div_manager_pct": _("Divisional Manager override %"),
+            "sales_commission_pct": _("Sales commission %"),
+            "minimum_achievement_pct": _("Minimum target achievement %"),
+            "div_manager_commission_pct": _("Divisional Manager division commission %"),
         }
 
+    def clean_sales_commission_pct(self):
+        return self._validate_percentage("sales_commission_pct")
 
-class SlabForm(forms.ModelForm):
-    class Meta:
-        model = CommissionSlab
-        fields = ["achievement_from_pct", "rate_pct"]
-        labels = {"achievement_from_pct": _("From target achievement %"),
-                  "rate_pct": _("Commission rate %")}
+    def clean_minimum_achievement_pct(self):
+        return self._validate_percentage("minimum_achievement_pct")
 
-    def clean_rate_pct(self):
-        r = self.cleaned_data["rate_pct"]
-        if not 0 <= r <= 100:
-            raise forms.ValidationError(_("Rate must be between 0 and 100."))
-        return r
+    def clean_div_manager_commission_pct(self):
+        return self._validate_percentage("div_manager_commission_pct")
 
-    def clean_achievement_from_pct(self):
-        a = self.cleaned_data["achievement_from_pct"]
-        if a < 0:
-            raise forms.ValidationError(_("Cannot be negative."))
-        return a
+    def _validate_percentage(self, field_name):
+        value = self.cleaned_data[field_name]
+        if not 0 <= value <= 100:
+            raise forms.ValidationError(_("Percentage must be between 0 and 100."))
+        return value

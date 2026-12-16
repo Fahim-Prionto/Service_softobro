@@ -6,8 +6,9 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.clients.models import Client
+from apps.followups.models import FollowUp
 from apps.visits.models import Visit
-from .models import CommissionRecord, CommissionSettings, CommissionSlab, Sale, Target
+from .models import CommissionRecord, CommissionSettings, Sale, Target
 from .utils import month_bounds
 
 CENT = Decimal("0.01")
@@ -19,10 +20,15 @@ def month_actuals(ids, y, m):
     """{user_id: {metric: value}} for approved sales, completed visits and new clients in a month."""
     start, end = month_bounds(y, m)
     basis = CommissionSettings.load().basis
-    out = {i: {"VISITS": 0, "NEW_CLIENTS": 0, "DEALS_WON": 0, "REVENUE": ZERO} for i in ids}
+    out = {i: {"VISITS": 0, "FOLLOWUPS": 0, "NEW_CLIENTS": 0, "DEALS_WON": 0, "REVENUE": ZERO} for i in ids}
     for uid, n in Visit.objects.filter(user_id__in=ids, check_out_at__isnull=False, check_in_at__date__gte=start,
                                        check_in_at__date__lt=end).values_list("user").annotate(n=Count("id")):
         out[uid]["VISITS"] = n
+    for uid, n in FollowUp.objects.filter(
+        assigned_to_id__in=ids, status=FollowUp.Status.DONE,
+        completed_at__date__gte=start, completed_at__date__lt=end,
+    ).values_list("assigned_to").annotate(n=Count("id")):
+        out[uid]["FOLLOWUPS"] = n
     for uid, n in Client.objects.filter(owner_id__in=ids, created_at__date__gte=start,
                                         created_at__date__lt=end).values_list("owner").annotate(n=Count("id")):
         out[uid]["NEW_CLIENTS"] = n
@@ -41,19 +47,10 @@ def locked(sale):
                                            status=CommissionRecord.Status.PAID).exists()
 
 
-def rate_for(slabs, achievement):
-    rate = ZERO
-    for s in slabs:                      # slabs are ordered by achievement_from_pct
-        if achievement >= s.achievement_from_pct:
-            rate = s.rate_pct
-    return rate
-
-
 def calculate_month(y, m):
     """(Re)calculate commission for a month. Paid records are never changed. Returns number of records."""
     cfg, start_end = CommissionSettings.load(), month_bounds(y, m)
-    slabs = list(CommissionSlab.objects.all())
-    override = {User.Role.DIV_SALES: cfg.override_div_sales_pct, User.Role.DIV_MANAGER: cfg.override_div_manager_pct}
+    sales_roles = {User.Role.DIV_SALES, User.Role.DISTRICT_SALES, User.Role.UPAZILA_SALES}
     personal, team = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
     rows = Sale.objects.filter(status=Sale.Status.APPROVED, sold_on__gte=start_end[0], sold_on__lt=start_end[1]) \
         .values_list("user_id", "user__path", "amount", "collected_amount")
@@ -72,16 +69,23 @@ def calculate_month(y, m):
             kept.add(uid)
             continue
         pb, tb, target = personal.get(uid, ZERO), team.get(uid, ZERO), targets.get(uid)
-        ach = (pb / target * 100) if target else None
-        prate = rate_for(slabs, ach if ach is not None else ZERO)
-        orate = Decimal(override.get(roles.get(uid), 0))
-        pc, oc = q2(pb * prate / 100), q2(tb * orate / 100)
+        role = roles.get(uid)
+        division_base = pb + tb
+        measured_base = division_base if role == User.Role.DIV_MANAGER else pb
+        ach = measured_base / target * 100 if target else None
+        eligible = ach is not None and ach >= cfg.minimum_achievement_pct
+        prate = cfg.sales_commission_pct if role in sales_roles and eligible else ZERO
+        orate = cfg.div_manager_commission_pct if role == User.Role.DIV_MANAGER and eligible else ZERO
+        pc = q2(pb * prate / 100)
+        oc = q2(division_base * orate / 100)
         if pc == 0 and oc == 0:
             continue
         kept.add(uid)
         CommissionRecord.objects.update_or_create(user_id=uid, year=y, month=m, defaults=dict(
             personal_base=pb, revenue_target=target, achievement_pct=q2(ach) if ach is not None else None,
-            personal_rate=prate, personal_commission=pc, team_base=tb, override_rate=orate,
+            personal_rate=prate, personal_commission=pc,
+            team_base=division_base if role == User.Role.DIV_MANAGER else ZERO,
+            override_rate=orate,
             override_commission=oc, total=pc + oc, basis=cfg.basis, status=CommissionRecord.Status.CALCULATED))
     CommissionRecord.objects.filter(year=y, month=m).exclude(user_id__in=kept).delete()   # stale, unpaid
     return len(kept)

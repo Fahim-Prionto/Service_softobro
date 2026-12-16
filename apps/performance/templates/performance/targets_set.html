@@ -7,7 +7,7 @@
 {% for c in r.cells %}<td><input type="number" min="0" step="any" name="{{ c.name }}" value="{{ c.value|stringformat:'s' }}" class="mini"></td>{% endfor %}</tr>
 {% empty %}<tr><td colspan="6" class="muted">{% trans "No team members." %}</td></tr>{% endfor %}</table></div>
 <button class="btn">{% trans "Save targets" %}</button> <a href="{% url 'targets' %}?ym={{ ym }}">{% trans "Back" %}</a></form>
-<p class="muted">{% trans "Empty boxes are left unchanged. Revenue targets are what commission slabs are measured against." %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+<p class="muted">{% trans "Empty boxes are left unchanged. Revenue targets determine commission eligibility." %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
 {% if page.has_next %}- <a href="?ym={{ ym }}&q={{ q }}&page={{ page.next_page_number }}">{% trans "Next page" %}</a>{% endif %}
 {% if page.has_previous %}- <a href="?ym={{ ym }}&q={{ q }}&page={{ page.previous_page_number }}">{% trans "Previous page" %}</a>{% endif %}</p>
 {% endblock %}

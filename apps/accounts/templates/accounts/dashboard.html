@@ -40,21 +40,89 @@
   <div class="card stat"><b>{{ total }}</b>{% trans "Team members" %}</div>
   {% for label, n in counts %}{% if n %}<div class="card stat"><b>{{ n }}</b>{{ label }}</div>{% endif %}{% endfor %}
 </div>
+<section class="card">
+  <h3>{% trans "Monthly sales and activity" %} · {{ performance_ym }}</h3>
+  <form class="filters" method="get">
+    <label>{% trans "Month" %}<input type="month" name="ym" value="{{ performance_ym }}"></label>
+    <label>{% trans "Division" %}
+      <select name="division"><option value="">{% trans "All divisions" %}</option>
+        {% for option in division_options %}<option value="{{ option.pk }}" {% if selected_division.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% trans "District" %}
+      <select name="district"><option value="">{% trans "All districts" %}</option>
+        {% for option in district_options %}<option value="{{ option.pk }}" {% if selected_district.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% trans "Upazila" %}
+      <select name="upazila"><option value="">{% trans "All upazilas" %}</option>
+        {% for option in upazila_options %}<option value="{{ option.pk }}" {% if selected_upazila.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% trans "Role" %}
+      <select name="role"><option value="">{% trans "All roles" %}</option>
+        {% for value, label in roles %}<option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% trans "Employee" %}
+      <select name="employee"><option value="">{% trans "All employees" %}</option>
+        {% for option in employee_options %}<option value="{{ option.pk }}" {% if selected_employee.pk == option.pk %}selected{% endif %}>{{ option.display_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn">{% trans "Apply filters" %}</button>
+  </form>
+  <div class="dashboard-stats">
+    <div class="card stat"><b>{{ performance.active_employees }}</b>{% trans "Active employees" %}</div>
+    <div class="card stat"><b>{{ performance.sales|floatformat:"-2" }}</b>{% trans "Verified sales (BDT)" %}</div>
+    <div class="card stat"><b>{{ performance.target|floatformat:"-2" }}</b>{% trans "Revenue target (BDT)" %}</div>
+    <div class="card stat"><b>{% if performance.achievement != None %}{{ performance.achievement }}%{% else %}—{% endif %}</b>{% trans "Sales target achievement" %}</div>
+    <div class="card stat"><b>{{ performance.visits }}</b>{% trans "Completed business visits" %}</div>
+    <div class="card stat"><b>{{ performance.followups }}</b>{% trans "Completed follow-ups" %}</div>
+    <div class="card stat"><b>{{ performance.new_clients }}</b>{% trans "New clients" %}</div>
+    <div class="card stat"><b>{{ performance.followups_due }}</b>{% trans "Follow-ups due today" %}</div>
+    <div class="card stat"><b>{{ performance.followups_overdue }}</b>{% trans "Overdue follow-ups" %}</div>
+    <div class="card stat"><b>{{ performance.pending_sales }}</b>{% trans "Sales awaiting approval" %}</div>
+    <div class="card stat"><b>{{ performance.commission|floatformat:"-2" }}</b>{% trans "Recorded commission (BDT)" %}</div>
+    <div class="card stat"><b>{{ performance.commission_unpaid|floatformat:"-2" }}</b>{% trans "Unpaid recorded commission (BDT)" %}</div>
+  </div>
+</section>
+{% if district_rows %}
+<section class="card">
+  <h3>{% trans "District performance" %}</h3>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th>{% trans "District" %}</th><th>{% trans "Active officers" %}</th><th>{% trans "Target (BDT)" %}</th><th>{% trans "Verified sales (BDT)" %}</th><th>{% trans "Achievement" %}</th><th>{% trans "Visits" %}</th><th>{% trans "Follow-ups" %}</th><th>{% trans "New clients" %}</th></tr></thead>
+    <tbody>{% for row in district_rows %}
+      <tr><td>{{ row.district }}</td><td>{{ row.members }}</td><td>{{ row.target|floatformat:"-2" }}</td><td>{{ row.sales|floatformat:"-2" }}</td>
+        <td>{% if row.achievement != None %}<div class="pbar"><div style="width:{{ row.progress }}%"></div></div>{{ row.achievement }}%{% else %}<span class="muted">{% trans "No target set" %}</span>{% endif %}</td>
+        <td>{{ row.visits }}</td><td>{{ row.followups }}</td><td>{{ row.new_clients }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="muted">{% trans "No district performance for this selection." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if user.creatable_roles or user.role == 'SUPER_ADMIN' %}
+<section class="card">
+  <h3>{% trans "Employee performance" %}</h3>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th>{% trans "Employee" %}</th><th>{% trans "Role" %}</th><th>{% trans "Sales / target (BDT)" %}</th><th>{% trans "Achievement" %}</th><th>{% trans "Visits" %}</th><th>{% trans "Follow-ups" %}</th><th>{% trans "New clients" %}</th><th>{% trans "Recorded commission (BDT)" %}</th></tr></thead>
+    <tbody>{% for row in employee_rows %}
+      <tr><td>{{ row.user.display_name }}{% if not row.user.is_active %} <span class="tag off">{% trans "Inactive" %}</span>{% endif %}</td><td>{{ row.user.get_role_display }}</td>
+        <td>{{ row.sales|floatformat:"-2" }} / {{ row.target|floatformat:"-2" }}</td>
+        <td>{% if row.achievement != None %}<div class="pbar"><div style="width:{{ row.progress }}%"></div></div>{{ row.achievement }}%{% else %}<span class="muted">{% trans "No target set" %}</span>{% endif %}</td>
+        <td>{{ row.visits }}</td><td>{{ row.followups }}</td><td>{{ row.new_clients }}</td><td>{{ row.commission|floatformat:"-2" }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="muted">{% trans "No employees match these filters." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
 {% if user.role == 'SUPER_ADMIN' %}
 <details class="card division-performance" open>
-  <summary class="btn light">{% trans "Division performance" %}</summary>
-  <form class="filters division-period" method="get">
-    <label for="division-month">{% trans "Performance month" %}</label>
-    <input id="division-month" type="month" name="ym" value="{{ division_ym }}">
-    <button class="btn">{% trans "Show" %}</button>
-  </form>
+  <summary class="btn light">{% trans "Division performance" %} · {{ division_ym }}</summary>
   <div class="scroll">
     <table class="grid">
       <thead><tr>
         <th>{% trans "Division" %}</th><th>{% trans "Active members" %}</th>
         <th>{% trans "Revenue target (BDT)" %}</th><th>{% trans "Approved sales (BDT)" %}</th>
         <th>{% trans "Target achieved" %}</th><th>{% trans "Deals" %}</th>
-        <th>{% trans "Completed visits" %}</th><th>{% trans "New clients" %}</th>
+        <th>{% trans "Completed visits" %}</th><th>{% trans "Completed follow-ups" %}</th><th>{% trans "New clients" %}</th>
         <th>{% trans "Reports submitted" %}</th>
       </tr></thead>
       <tbody>
@@ -63,10 +131,10 @@
           <td><b>{{ row.division }}</b></td><td>{{ row.members }}</td>
           <td>{{ row.target|floatformat:"-2" }}</td><td>{{ row.sales|floatformat:"-2" }}</td>
           <td>{% if row.has_target %}<div class="pbar"><div style="width:{{ row.progress }}%"></div></div>{{ row.achievement }}%{% else %}<span class="muted">{% trans "No target set" %}</span>{% endif %}</td>
-          <td>{{ row.deals }}</td><td>{{ row.visits }}</td><td>{{ row.new_clients }}</td><td>{{ row.reports }}</td>
+          <td>{{ row.deals }}</td><td>{{ row.visits }}</td><td>{{ row.followups }}</td><td>{{ row.new_clients }}</td><td>{{ row.reports }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="9" class="muted">{% trans "No divisions have been configured." %}</td></tr>
+        <tr><td colspan="10" class="muted">{% trans "No divisions have been configured." %}</td></tr>
       {% endfor %}
       </tbody>
     </table>

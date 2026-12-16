@@ -237,3 +237,24 @@ class DivisionDashboardTests(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertNotContains(response, "Division performance")
         self.assertEqual(response.context["division_rows"], [])
+
+    def test_dashboard_filters_monthly_metrics_by_division(self):
+        other_district = District.objects.create(
+            division=self.chattogram, name_en="Rangamati", name_bn="রাঙামাটি", code="CTG-1")
+        other_member = User.objects.create_user(
+            "other", password="pass12345", phone="01722222222",
+            role=User.Role.DIV_SALES, reports_to=self.admin, division=self.chattogram)
+        for owner, district, amount in (
+            (self.member, self.district, 1000),
+            (other_member, other_district, 500),
+        ):
+            client = Client.objects.create(
+                name=f"Client {owner.username}", division=owner.division, district=district, owner=owner)
+            Sale.objects.create(
+                client=client, user=owner, amount=amount, sold_on=self.today, status=Sale.Status.APPROVED)
+
+        self.login(self.admin)
+        response = self.client.get(reverse("dashboard"), {"division": self.dhaka.pk})
+        self.assertEqual(response.context["performance"]["sales"], 1000)
+        self.assertEqual(response.context["performance"]["active_employees"], 1)
+        self.assertEqual(response.context["selected_division"], self.dhaka)

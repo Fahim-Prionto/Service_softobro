@@ -6,7 +6,7 @@
 <form method="post" action="{% url 'commission_paid_all' %}" class="inline">{% csrf_token %}<input type="hidden" name="ym" value="{{ ym }}"><button class="btn light">{% trans "Mark all as paid" %} {{ ym }}</button></form>
 <small class="muted"> {% trans "Paid records are never changed by recalculation." %}</small></div>{% endif %}
 <p class="muted">{% trans "Total for this month" %}: <b>{{ total|floatformat:2 }}</b> BDT</p>{% endif %}
-<div class="card scroll"><table class="grid"><tr><th>Month</th>{% if scope == 'team' %}<th>Name</th>{% endif %}<th>Sales base</th><th>Target</th><th>Achieved</th><th>Rate</th><th>Personal</th><th>Team base</th><th>Override</th><th>Total</th><th>Status</th><th></th></tr>
+<div class="card scroll"><table class="grid"><tr><th>Month</th>{% if scope == 'team' %}<th>Name</th>{% endif %}<th>Sales base</th><th>Target</th><th>Achieved</th><th>Rate</th><th>Personal</th><th>Team / division base</th><th>Team / division commission</th><th>Total</th><th>Status</th><th></th></tr>
 {% for r in page %}<tr><td>{{ r.year }}-{{ r.month|stringformat:"02d" }}</td>{% if scope == 'team' %}<td>{{ r.user.display_name }}<br><small>{{ r.user.get_role_display }}</small></td>{% endif %}
 <td>{{ r.personal_base|floatformat:2 }}</td><td>{{ r.revenue_target|default_if_none:"-"|floatformat:2 }}</td><td>{% if r.achievement_pct is not None %}{{ r.achievement_pct|floatformat:0 }}%{% else %}-{% endif %}</td>
 <td>{{ r.personal_rate|floatformat:"-2" }}%</td><td>{{ r.personal_commission|floatformat:2 }}</td>

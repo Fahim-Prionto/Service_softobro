@@ -20,8 +20,10 @@ from apps.clients.models import Client
 from datetime import timedelta
 
 from apps.followups.models import FollowUp
-from apps.geo.models import Division
+from apps.geo.models import District, Division, Upazila
 from apps.performance.models import CommissionSettings, Sale, Target
+from apps.performance.models import CommissionRecord
+from apps.performance.services import month_actuals
 from apps.performance.utils import month_bounds, parse_ym
 from apps.reports.models import DailyReport
 from apps.visits.models import Visit
@@ -59,24 +61,31 @@ def work_summary(me, today):
     }
 
 
-def division_performance(year, month):
+def division_performance(year, month, user_ids=None, division_ids=None):
     start, end = month_bounds(year, month)
-    divisions = list(Division.objects.all())
+    divisions = list(
+        Division.objects.filter(pk__in=division_ids) if division_ids is not None else Division.objects.all()
+    )
     division_ids = [division.pk for division in divisions]
     metrics = {division_id: {
         "members": 0, "target": 0, "sales": 0, "deals": 0,
-        "visits": 0, "new_clients": 0, "reports": 0,
+        "visits": 0, "followups": 0, "new_clients": 0, "reports": 0,
     } for division_id in division_ids}
 
-    for row in User.objects.filter(is_active=True, division_id__in=division_ids) \
+    users = User.objects.filter(division_id__in=division_ids)
+    if user_ids is not None:
+        users = users.filter(pk__in=user_ids)
+    for row in users.filter(is_active=True) \
             .values("division_id").annotate(total=Count("pk")):
         metrics[row["division_id"]]["members"] = row["total"]
 
     targets = Target.objects.filter(
         user__division_id__in=division_ids, year=year, month=month,
         metric=Target.Metric.REVENUE,
-    ).values("user__division_id").annotate(total=Sum("value"))
-    for row in targets:
+    )
+    if user_ids is not None:
+        targets = targets.filter(user_id__in=user_ids)
+    for row in targets.values("user__division_id").annotate(total=Sum("value")):
         metrics[row["user__division_id"]]["target"] = row["total"]
 
     basis = CommissionSettings.objects.filter(pk=1).values_list("basis", flat=True).first()
@@ -88,10 +97,12 @@ def division_performance(year, month):
     sales = Sale.objects.filter(
         user__division_id__in=division_ids, status=Sale.Status.APPROVED,
         sold_on__gte=start, sold_on__lt=end,
-    ).values("user__division_id").annotate(
-        total=Sum(revenue_field), deals=Count("pk"),
     )
-    for row in sales:
+    if user_ids is not None:
+        sales = sales.filter(user_id__in=user_ids)
+    for row in sales.values("user__division_id").annotate(
+        total=Sum(revenue_field), deals=Count("pk"),
+    ):
         values = metrics[row["user__division_id"]]
         values["sales"] = row["total"] or 0
         values["deals"] = row["deals"]
@@ -99,21 +110,36 @@ def division_performance(year, month):
     visits = Visit.objects.filter(
         user__division_id__in=division_ids, check_out_at__isnull=False,
         check_in_at__date__gte=start, check_in_at__date__lt=end,
-    ).values("user__division_id").annotate(total=Count("pk"))
-    for row in visits:
+    )
+    if user_ids is not None:
+        visits = visits.filter(user_id__in=user_ids)
+    for row in visits.values("user__division_id").annotate(total=Count("pk")):
         metrics[row["user__division_id"]]["visits"] = row["total"]
+
+    followups = FollowUp.objects.filter(
+        assigned_to__division_id__in=division_ids, status=FollowUp.Status.DONE,
+        completed_at__date__gte=start, completed_at__date__lt=end,
+    )
+    if user_ids is not None:
+        followups = followups.filter(assigned_to_id__in=user_ids)
+    for row in followups.values("assigned_to__division_id").annotate(total=Count("pk")):
+        metrics[row["assigned_to__division_id"]]["followups"] = row["total"]
 
     clients = Client.objects.filter(
         owner__division_id__in=division_ids, created_at__date__gte=start, created_at__date__lt=end,
-    ).values("owner__division_id").annotate(total=Count("pk"))
-    for row in clients:
+    )
+    if user_ids is not None:
+        clients = clients.filter(owner_id__in=user_ids)
+    for row in clients.values("owner__division_id").annotate(total=Count("pk")):
         metrics[row["owner__division_id"]]["new_clients"] = row["total"]
 
     reports = DailyReport.objects.filter(
         user__division_id__in=division_ids, date__gte=start, date__lt=end,
         status__in=(DailyReport.Status.SUBMITTED, DailyReport.Status.APPROVED),
-    ).values("user__division_id").annotate(total=Count("pk"))
-    for row in reports:
+    )
+    if user_ids is not None:
+        reports = reports.filter(user_id__in=user_ids)
+    for row in reports.values("user__division_id").annotate(total=Count("pk")):
         metrics[row["user__division_id"]]["reports"] = row["total"]
 
     rows = []
@@ -132,6 +158,151 @@ def division_performance(year, month):
     return rows
 
 
+def _selected_option(queryset, value):
+    try:
+        pk = int(value)
+    except (TypeError, ValueError):
+        return None
+    return queryset.filter(pk=pk).first()
+
+
+def _dashboard_filters(user, base_users, request):
+    if user.role == User.Role.SUPER_ADMIN:
+        division_options = Division.objects.all()
+        district_ids = set(District.objects.values_list("pk", flat=True))
+        upazila_ids = set(Upazila.objects.values_list("pk", flat=True))
+    else:
+        division_ids = set(base_users.exclude(division_id=None).values_list("division_id", flat=True))
+        division_ids.update(base_users.exclude(district_id=None).values_list("district__division_id", flat=True))
+        division_ids.update(base_users.exclude(upazila_id=None).values_list("upazila__district__division_id", flat=True))
+        division_ids.update(user.divisions_managed().values_list("pk", flat=True))
+        division_options = Division.objects.filter(pk__in=division_ids)
+        district_ids = set(base_users.exclude(district_id=None).values_list("district_id", flat=True))
+        district_ids.update(base_users.exclude(upazila_id=None).values_list("upazila__district_id", flat=True))
+        upazila_ids = set(base_users.exclude(upazila_id=None).values_list("upazila_id", flat=True))
+        upazila_ids.update(
+            user.visible_users().values_list("assigned_upazilas__pk", flat=True).exclude(
+                assigned_upazilas__pk=None
+            )
+        )
+
+    selected_division = _selected_option(division_options, request.GET.get("division"))
+    district_options = District.objects.filter(pk__in=district_ids)
+    if selected_division:
+        district_options = district_options.filter(division=selected_division)
+    selected_district = _selected_option(district_options, request.GET.get("district"))
+
+    upazila_options = Upazila.objects.filter(pk__in=upazila_ids)
+    if selected_district:
+        upazila_options = upazila_options.filter(district=selected_district)
+    elif selected_division:
+        upazila_options = upazila_options.filter(district__division=selected_division)
+    selected_upazila = _selected_option(upazila_options, request.GET.get("upazila"))
+
+    filtered_users = base_users
+    if selected_division:
+        filtered_users = filtered_users.filter(
+            Q(division=selected_division)
+            | Q(district__division=selected_division)
+            | Q(upazila__district__division=selected_division)
+            | Q(assigned_upazilas__district__division=selected_division)
+        )
+    if selected_district:
+        filtered_users = filtered_users.filter(
+            Q(district=selected_district) | Q(upazila__district=selected_district)
+            | Q(assigned_upazilas__district=selected_district)
+        )
+    if selected_upazila:
+        filtered_users = filtered_users.filter(
+            Q(upazila=selected_upazila) | Q(assigned_upazilas=selected_upazila)
+        )
+
+    roles = [(value, label) for value, label in User.Role.choices
+             if user.role == User.Role.SUPER_ADMIN or value != User.Role.SUPER_ADMIN]
+    selected_role = request.GET.get("role", "")
+    if selected_role not in {value for value, _ in roles}:
+        selected_role = ""
+    if selected_role:
+        filtered_users = filtered_users.filter(role=selected_role)
+
+    employee_options = filtered_users.select_related(
+        "division", "district", "upazila__district"
+    ).distinct().order_by("first_name", "last_name", "username")
+    selected_employee = _selected_option(employee_options, request.GET.get("employee"))
+    if selected_employee:
+        filtered_users = filtered_users.filter(pk=selected_employee.pk)
+    return {
+        "users": filtered_users.select_related("division", "district", "upazila__district").distinct(),
+        "division_options": division_options.order_by("name_en"),
+        "district_options": district_options.order_by("name_en"),
+        "upazila_options": upazila_options.order_by("name_en"),
+        "employee_options": employee_options,
+        "roles": roles,
+        "selected_division": selected_division,
+        "selected_district": selected_district,
+        "selected_upazila": selected_upazila,
+        "selected_role": selected_role,
+        "selected_employee": selected_employee,
+    }
+
+
+def _employee_performance(users, year, month):
+    users = list(users)
+    ids = [member.pk for member in users]
+    if not ids:
+        return []
+    actuals = month_actuals(ids, year, month)
+    targets = {
+        (target.user_id, target.metric): target.value
+        for target in Target.objects.filter(user_id__in=ids, year=year, month=month)
+    }
+    commissions = dict(CommissionRecord.objects.filter(
+        user_id__in=ids, year=year, month=month
+    ).values_list("user_id", "total"))
+    rows = []
+    for member in users:
+        values = actuals[member.pk]
+        target = targets.get((member.pk, Target.Metric.REVENUE)) or 0
+        sales = values[Target.Metric.REVENUE] or 0
+        achievement = int(sales * 100 / target) if target else None
+        rows.append({
+            "user": member,
+            "sales": sales,
+            "target": target,
+            "achievement": achievement,
+            "progress": min(achievement, 100) if achievement is not None else 0,
+            "visits": values[Target.Metric.VISITS],
+            "followups": values[Target.Metric.FOLLOWUPS],
+            "new_clients": values[Target.Metric.NEW_CLIENTS],
+            "commission": commissions.get(member.pk, 0),
+        })
+    rows.sort(key=lambda row: (
+        row["achievement"] is not None, row["achievement"] or 0, row["sales"]
+    ), reverse=True)
+    return rows
+
+
+def _district_performance(employee_rows):
+    groups = {}
+    for row in employee_rows:
+        member = row["user"]
+        district = member.district or (member.upazila.district if member.upazila_id else None)
+        if not district:
+            continue
+        values = groups.setdefault(district.pk, {
+            "district": district, "members": 0, "target": 0, "sales": 0,
+            "visits": 0, "followups": 0, "new_clients": 0,
+        })
+        values["members"] += int(member.is_active)
+        for key in ("target", "sales", "visits", "followups", "new_clients"):
+            values[key] += row[key]
+    rows = list(groups.values())
+    for row in rows:
+        row["achievement"] = int(row["sales"] * 100 / row["target"]) if row["target"] else None
+        row["progress"] = min(row["achievement"], 100) if row["achievement"] is not None else 0
+    return sorted(rows, key=lambda row: row["district"].name_en)
+
+
 @login_required
 def dashboard(request):
     me = request.user
@@ -139,13 +310,51 @@ def dashboard(request):
     counts = [(label, team.filter(role=value).count()) for value, label in User.Role.choices
               if value != User.Role.SUPER_ADMIN]
     today = timezone.localdate()
-    division_rows = []
-    ym = f"{today.year}-{today.month:02d}"
-    if me.role == User.Role.SUPER_ADMIN:
-        selected_month = parse_ym(request.GET.get("ym"))
-        year, month = selected_month or (today.year, today.month)
-        ym = f"{year}-{month:02d}"
-        division_rows = division_performance(year, month)
+    year, month = parse_ym(request.GET.get("ym")) or (today.year, today.month)
+    ym = f"{year}-{month:02d}"
+    base_users = me.visible_users().distinct()
+    filters = _dashboard_filters(me, base_users, request)
+    performance_users = list(filters["users"])
+    performance_ids = [member.pk for member in performance_users]
+    employee_rows = _employee_performance(performance_users, year, month)
+    division_ids = None
+    if filters["selected_division"]:
+        division_ids = {filters["selected_division"].pk}
+    if filters["selected_district"]:
+        division_ids = {filters["selected_district"].division_id}
+    if filters["selected_upazila"]:
+        division_ids = {filters["selected_upazila"].district.division_id}
+    if division_ids is None and (filters["selected_role"] or filters["selected_employee"]):
+        division_ids = {member.division_id for member in performance_users if member.division_id}
+    division_rows = division_performance(year, month, performance_ids, division_ids) \
+        if me.role == User.Role.SUPER_ADMIN else []
+    district_rows = _district_performance(employee_rows) if me.creatable_roles() else []
+    start, end = month_bounds(year, month)
+    performance = {
+        key: sum(row[key] for row in employee_rows)
+        for key in ("sales", "target", "visits", "followups", "new_clients")
+    }
+    performance["achievement"] = (
+        int(performance["sales"] * 100 / performance["target"])
+        if performance["target"] else None
+    )
+    performance["active_employees"] = sum(member.is_active for member in performance_users)
+    performance["pending_sales"] = Sale.objects.filter(
+        user_id__in=performance_ids, status=Sale.Status.PENDING,
+        sold_on__gte=start, sold_on__lt=end,
+    ).count()
+    pending_followups = FollowUp.objects.filter(
+        assigned_to_id__in=performance_ids, status=FollowUp.Status.PENDING
+    )
+    performance["followups_due"] = pending_followups.filter(due_date=today).count()
+    performance["followups_overdue"] = pending_followups.filter(due_date__lt=today).count()
+    commission_rows = CommissionRecord.objects.filter(
+        user_id__in=performance_ids, year=year, month=month
+    )
+    performance["commission"] = commission_rows.aggregate(total=Sum("total"))["total"] or 0
+    performance["commission_unpaid"] = commission_rows.filter(
+        status=CommissionRecord.Status.CALCULATED
+    ).aggregate(total=Sum("total"))["total"] or 0
     visits = me.scope(Visit.objects.all(), "user")
     attendance = attendance_for_users([me.pk], today)[me.pk]
     team_attendance = attendance_for_users(team.values_list("pk", flat=True), today)
@@ -161,7 +370,9 @@ def dashboard(request):
         "open_visit": Visit.objects.filter(user=me, check_out_at__isnull=True).first(),
         "today_attendance": attendance,
         "team_attendance": team_attendance_counts,
-        "division_rows": division_rows, "division_ym": ym,
+        "division_rows": division_rows, "division_ym": ym, "performance_ym": ym,
+        "performance": performance, "employee_rows": employee_rows, "district_rows": district_rows,
+        **filters,
         **work_summary(me, today)})
 
 
