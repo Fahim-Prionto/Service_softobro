@@ -207,6 +207,28 @@ class CommissionTests(TestCase):
         self.login("ds")
         self.assertContains(self.client.get(reverse("commission_list") + f"?scope=team&ym={self.ym}"), "5000.00")
 
+    def test_super_admin_salary_overview_lists_district_sales_progress(self):
+        Target.objects.create(
+            user=self.dsales, set_by=self.admin, metric=Target.Metric.REVENUE,
+            year=self.y, month=self.m, value=100000,
+        )
+        self.sale(self.dsales, 80000)
+
+        self.login("admin")
+        response = self.client.get(reverse("salary_overview"), {"ym": self.ym})
+        self.assertTemplateUsed(response, "performance/salary_overview.html")
+        self.assertEqual(len(response.context["rows"]), 1)
+        row = response.context["rows"][0]
+        self.assertEqual(row["employee"], self.dsales)
+        self.assertEqual(row["achievement"], 80)
+        self.assertEqual(row["earned_salary"], Decimal("15000.00"))
+        self.assertEqual(row["commission"], Decimal("4000.00"))
+        self.assertContains(response, "Salary")
+        self.assertEqual(response.context["salary_total"], Decimal("15000.00"))
+
+        self.login("up")
+        self.assertEqual(self.client.get(reverse("salary_overview")).status_code, 403)
+
     def test_commission_slip_is_scoped_to_user_and_managers(self):
         record = CommissionRecord.objects.create(
             user=self.up, year=self.y, month=self.m, personal_base=10000,

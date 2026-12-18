@@ -148,3 +148,147 @@ h3{margin:20px 0 10px}.pager{color:var(--mut)}
   .team-stat.absent .team-stat-icon {background:#40262c;color:#ff8d98}
   .team-stat.leave .team-stat-icon {background:#252b42;color:#aab7ed}
 }
+
+.district-dashboard {max-width:760px;margin:0 auto}
+.district-section {margin:0 0 14px;padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 5px 16px rgba(36,57,73,.045)}
+.district-profile {display:flex;align-items:center;gap:11px;margin:0 0 15px;padding:15px 17px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.district-avatar {width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover;background:#e5efff}
+.district-initials {display:grid;place-items:center;color:#2262b0;font-size:13px;font-weight:800}
+.district-profile-name {min-width:0;display:flex;flex:1;flex-direction:column;line-height:1.35}
+.district-profile-name b {font-size:14px}.district-profile-name small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.district-checkin {padding:5px 10px;border-radius:8px;background:#dff4e3;color:#147d32;font-size:12px;font-weight:700;white-space:nowrap;text-decoration:none}
+.district-section h2 {margin:0;font-size:16px;line-height:1.3}
+.district-target {padding-bottom:14px}
+.district-target-heading,.district-section-heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.district-target-heading>b {font-size:14px}
+.district-month-form input {width:145px;min-height:32px;padding:4px 7px;border:0;background:transparent;font-size:12px}
+.district-progress {position:relative;height:9px;margin:13px 0 5px;border-radius:99px;background:var(--bg);overflow:visible}
+.district-progress>span {display:block;height:100%;border-radius:99px;background:#3286df}
+.district-progress>i {position:absolute;top:-3px;height:15px;border-left:2px solid #596a78}
+.district-target-detail {display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.district-target-detail b {font-size:13px;color:var(--fg)}
+.district-target>small {display:block;margin-top:3px;font-size:11px}
+.district-section-heading {margin-bottom:10px}
+.district-section-heading>a {font-size:12px;text-decoration:none}
+.district-stats {display:grid;gap:9px}
+.district-stats-two {grid-template-columns:repeat(2,minmax(0,1fr))}
+.district-stats-four {grid-template-columns:repeat(2,minmax(0,1fr))}
+.district-stat {min-width:0;padding:10px 11px;border-radius:9px;background:var(--bg)}
+.district-stat small {display:block;font-size:11px}
+.district-stat b {display:block;margin-top:1px;font-size:21px;line-height:1.2}
+.district-stat-overdue {background:#fbe9e9;color:#b62d2d}
+.district-stat-today {background:#fff5e3;color:#9a6400}
+.district-stat-done {background:#e0f3e3;color:#147d32}
+.district-visit-list {margin-top:7px}
+.district-list-row {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}
+.district-list-row>span:first-child {min-width:0;display:flex;flex-direction:column}
+.district-list-row b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}
+.district-list-row small {font-size:11px}
+.district-pin {color:#16833c;font-size:19px}
+.district-empty {margin:9px 0;color:var(--mut);font-size:12px}
+.district-primary-action {display:flex;align-items:center;justify-content:center;min-height:39px;margin-top:9px;border:1px solid var(--line);border-radius:9px;color:var(--fg);text-decoration:none;font-size:13px}
+.district-primary-action:hover {background:var(--bg)}
+.district-new-client-count {margin:7px 0 0;color:var(--mut);font-size:11px}
+.district-status {flex:none;padding:3px 8px;border-radius:999px;background:#e7f2e8;color:#277439;font-size:10px}
+.district-status.is-overdue {background:#fbe9e9;color:#b62d2d}
+.district-status.is-today {background:#fff5e3;color:#9a6400}
+.district-salary {scroll-margin-top:18px}
+.district-pay-row {display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.district-pay-row b {white-space:nowrap}
+.district-pay-total {font-size:13px;font-weight:700}
+.district-pay-note {margin:7px 0;color:var(--mut);font-size:11px}
+.district-commission-row {margin-top:8px;color:var(--pri-dark);font-weight:700}
+.district-bottom-nav {display:none}
+@media(max-width:900px) {
+  .district-dashboard {max-width:520px;margin:0 auto;padding-bottom:55px}
+  .district-bottom-nav {position:fixed;z-index:20;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px max(7px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+  .district-bottom-nav a {display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mut);font-size:10px;text-decoration:none}
+  .district-bottom-nav a span {font-size:18px;line-height:1.25}
+  .district-bottom-nav a.is-active {color:#2262b0}
+}
+@media(max-width:420px) {
+  .district-section {padding:14px}
+  .district-profile {padding:12px}
+  .district-checkin {padding:5px 7px;font-size:10px}
+  .district-target-heading {align-items:flex-start}
+  .district-month-form input {width:124px}
+}
+@media(prefers-color-scheme:dark) {
+  .district-checkin {background:#18372d;color:#68d3af}
+  .district-stat-overdue {background:#40262c;color:#ff8d98}
+  .district-stat-today {background:#3a3020;color:#efb45d}
+  .district-stat-done {background:#18372d;color:#68d3af}
+  .district-bottom-nav {background:var(--card)}
+}
+.salary-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.salary-summary .stat {margin:0;min-height:105px;border-top:3px solid #20a77f}
+.salary-summary .stat b {font-size:23px}
+.salary-month-filter label {display:grid;gap:4px;color:var(--mut);font-weight:700}
+.salary-month-filter input {max-width:210px}
+.salary-table-card {margin-top:16px}
+.salary-policy {margin:0 0 12px;color:var(--mut);font-size:13px}
+.salary-grid {min-width:1000px}
+.salary-grid .pbar,.salary-progress {position:relative;min-width:100px;height:7px;margin:0 0 4px;border-radius:99px;background:var(--bg);overflow:visible}
+.salary-progress span {display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),#31a9a2)}
+.salary-progress i {position:absolute;top:-2px;height:11px;border-left:2px solid #596a78}
+.salary-eligible {display:block;color:var(--pri);font-size:10px}
+@media(max-width:700px) {
+  .salary-summary {grid-template-columns:1fr}
+  .salary-month-filter {align-items:flex-end}
+  .salary-month-filter label,.salary-month-filter input {width:100%;max-width:none}
+}
+.manager-dashboard {max-width:760px;margin:0 auto}
+.manager-header {display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
+.manager-header h2 {margin:0;font-size:23px}
+.manager-header .page-subtitle {margin:2px 0 0;font-size:12px}
+.manager-notifications {color:var(--mut);font-size:21px;text-decoration:none}
+.manager-month-form {display:flex;align-items:flex-end;gap:8px;margin-bottom:12px}
+.manager-month-form label {display:grid;gap:3px;color:var(--mut);font-size:12px;font-weight:700}
+.manager-month-form input {width:155px;min-height:34px;padding:4px 8px}
+.manager-month-form .btn {min-height:34px;padding:5px 12px}
+.manager-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.manager-stat {min-width:0;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.manager-stat small {display:block;font-size:11px}
+.manager-stat>b {display:block;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.manager-section {margin-bottom:13px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.manager-section-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.manager-section-heading h3 {margin:0;font-size:15px}
+.manager-section-heading>span {min-width:26px;padding:2px 7px;border-radius:999px;background:var(--bg);text-align:center;font-size:11px}
+.manager-section-heading .manager-alert-count {background:#fbe9e9;color:#b62d2d}
+.manager-leader {margin:0 0 8px}
+.manager-row-heading {display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.manager-row-heading small {font-size:10px}
+.manager-progress {position:relative;height:8px;margin-top:3px;border-radius:99px;background:var(--bg);overflow:visible}
+.manager-progress>span {display:block;height:100%;border-radius:99px;background:#3286df}
+.manager-progress>i {position:absolute;top:-2px;height:12px;border-left:2px solid #596a78}
+.manager-progress.is-near>span {background:#e8a000}
+.manager-progress.is-low>span {background:#df4c52}
+.manager-note {margin:7px 0 0;color:var(--mut);font-size:10px}
+.manager-empty {margin:6px 0;color:var(--mut);font-size:12px}
+.manager-dso-row {display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.manager-dso-row:last-child {border-bottom:0}
+.manager-dso-row>span {min-width:0;display:flex;flex-direction:column}
+.manager-dso-row>span b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.manager-dso-row>span small,.manager-dso-row> b {color:var(--err);font-size:11px}
+.manager-followup-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.manager-followup-stats>div {padding:10px;border-radius:9px}
+.manager-followup-stats small,.manager-followup-stats b {display:block}
+.manager-followup-stats small {font-size:11px}
+.manager-followup-stats b {font-size:20px;line-height:1.2}
+.manager-followup-overdue {background:#fbe9e9;color:#b62d2d}
+.manager-followup-done {background:#e0f3e3;color:#147d32}
+.manager-salary {scroll-margin-top:16px}
+.manager-pay-row {display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.manager-pay-row b {white-space:nowrap}
+.manager-pay-total {font-weight:700}
+.manager-commission-row {margin-top:7px;color:var(--pri-dark);font-weight:700}
+.manager-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+@media(max-width:520px) {
+  .manager-header h2 {font-size:20px}
+  .manager-section {padding:12px}
+  .manager-actions {grid-template-columns:1fr}
+}
+@media(prefers-color-scheme:dark) {
+  .manager-followup-overdue {background:#40262c;color:#ff8d98}
+  .manager-followup-done {background:#18372d;color:#68d3af}
+}

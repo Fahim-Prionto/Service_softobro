@@ -16,7 +16,11 @@ from apps.audit.services import log
 from apps.notifications.services import notify_sale_decision
 from .forms import SaleForm, SettingsForm
 from .models import CommissionRecord, CommissionSettings, Sale, Target
-from .services import calculate_month, locked, month_actuals
+from .services import (
+    DISTRICT_SALES_ALLOWANCES, DISTRICT_SALES_BASIC_SALARY, DIVISION_MANAGER_ALLOWANCES,
+    DIVISION_MANAGER_BASIC_SALARY, calculate_month, district_sales_payroll,
+    division_manager_payroll, locked, month_actuals,
+)
 from .utils import month_bounds, parse_ym
 
 SALE = Sale.Status
@@ -303,3 +307,86 @@ def commission_settings(request):
             messages.success(request, _("Settings saved. Recalculate a month to apply them."))
             return redirect("commission_settings")
     return render(request, "performance/commission_settings.html", {"sform": sform})
+
+
+@login_required
+def salary_overview(request):
+    if request.user.role not in (User.Role.SUPER_ADMIN, User.Role.DIV_MANAGER):
+        raise PermissionDenied
+    year, month, ym = _ym(request)
+    cfg = CommissionSettings.load()
+    if request.user.role == User.Role.DIV_MANAGER:
+        employee_ids = list(request.user.visible_users().values_list("pk", flat=True))
+        actuals = month_actuals(employee_ids, year, month)
+        sales = sum((actuals[employee_id][Target.Metric.REVENUE] for employee_id in employee_ids), Decimal("0.00"))
+        target = Target.objects.filter(
+            user=request.user, metric=Target.Metric.REVENUE, year=year, month=month,
+        ).values_list("value", flat=True).first()
+        payroll = division_manager_payroll(sales, target, cfg)
+        rows = [{
+            "employee": request.user,
+            "district": request.user.area_display,
+            "sales": sales,
+            "target": target,
+            "achievement": payroll["achievement"],
+            "progress": min(max(payroll["achievement"], Decimal("0")), Decimal("100"))
+            if payroll["achievement"] is not None else 0,
+            "earned_salary": payroll["earned_salary"],
+            "commission": payroll["commission"],
+            "eligible": payroll["eligible"],
+            "basic": DIVISION_MANAGER_BASIC_SALARY,
+            "allowances": DIVISION_MANAGER_ALLOWANCES,
+        }]
+        commission_rate = cfg.div_manager_commission_pct
+        staff_label = _("Divisional manager")
+        is_manager = True
+    else:
+        is_manager = False
+        staff_label = _("District sales staff")
+        commission_rate = cfg.sales_commission_pct
+        employees = list(User.objects.filter(
+            role=User.Role.DISTRICT_SALES, is_active=True,
+        ).select_related(
+            "division", "district__division", "upazila__district__division",
+        ).prefetch_related(
+            "assigned_upazilas__district",
+        ).order_by("first_name", "last_name", "username"))
+        ids = [employee.pk for employee in employees]
+        actuals = month_actuals(ids, year, month)
+        targets = dict(Target.objects.filter(
+            user_id__in=ids, year=year, month=month, metric=Target.Metric.REVENUE,
+        ).values_list("user_id", "value"))
+
+        rows = []
+        for employee in employees:
+            sales = actuals[employee.pk][Target.Metric.REVENUE]
+            target = targets.get(employee.pk)
+            payroll = district_sales_payroll(sales, target, cfg)
+            rows.append({
+                "employee": employee,
+                "district": employee.district or (
+                    employee.upazila.district if employee.upazila_id else None
+                ),
+                "sales": sales,
+                "target": target,
+                "achievement": payroll["achievement"],
+                "progress": min(max(payroll["achievement"], Decimal("0")), Decimal("100"))
+                if payroll["achievement"] is not None else 0,
+                "earned_salary": payroll["earned_salary"],
+                "commission": payroll["commission"],
+                "eligible": payroll["eligible"],
+                "basic": DISTRICT_SALES_BASIC_SALARY,
+                "allowances": DISTRICT_SALES_ALLOWANCES,
+            })
+
+    return render(request, "performance/salary_overview.html", {
+        "ym": ym,
+        "rows": rows,
+        "staff_count": len(rows),
+        "salary_total": sum((row["earned_salary"] or Decimal("0.00") for row in rows), Decimal("0.00")),
+        "commission_total": sum((row["commission"] for row in rows), Decimal("0.00")),
+        "minimum_achievement": cfg.minimum_achievement_pct,
+        "commission_rate": commission_rate,
+        "staff_label": staff_label,
+        "is_manager": is_manager,
+    })

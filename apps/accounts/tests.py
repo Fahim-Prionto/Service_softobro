@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.clients.models import Client
+from apps.followups.models import FollowUp
 from apps.geo.models import District, Division, Upazila
 from apps.performance.models import Sale, Target
 from apps.reports.models import DailyReport
@@ -237,6 +240,122 @@ class DivisionDashboardTests(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertNotContains(response, "Division performance")
         self.assertEqual(response.context["division_rows"], [])
+
+    def test_district_sales_dashboard_calculates_prorated_salary_and_commission_threshold(self):
+        salesperson = User.objects.create_user(
+            "district-sales", password="pass12345", phone="01711112222",
+            role=User.Role.DISTRICT_SALES, reports_to=self.member,
+            division=self.dhaka, district=self.district,
+        )
+        client = Client.objects.create(
+            name="District customer", division=self.dhaka, district=self.district, owner=salesperson)
+        Target.objects.create(
+            user=salesperson, set_by=self.admin, metric="REVENUE",
+            year=self.today.year, month=self.today.month, value=1000,
+        )
+        sale = Sale.objects.create(
+            client=client, user=salesperson, amount=750, sold_on=self.today, status=Sale.Status.APPROVED)
+        Visit.objects.create(
+            client=client, user=salesperson, purpose="Product demo", check_in_at=timezone.now(),
+            check_in_lat="23.810300", check_in_lng="90.412500",
+            met_person_name="Contact", met_person_phone="01711112222",
+        )
+        FollowUp.objects.create(
+            client=client, assigned_to=salesperson, assigned_by=self.member,
+            due_date=self.today, note="Call today",
+        )
+
+        self.login(salesperson)
+        response = self.client.get(reverse("dashboard"))
+        self.assertTemplateUsed(response, "accounts/district_sales_dashboard.html")
+        self.assertContains(response, "District customer")
+        self.assertContains(response, "Call today")
+        self.assertEqual(response.context["achievement"], 75)
+        self.assertEqual(response.context["salary_earned"], 11250)
+        self.assertFalse(response.context["commission_eligible"])
+        self.assertEqual(response.context["commission"], 0)
+
+        sale.amount = 800
+        sale.save(update_fields=["amount"])
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["achievement"], 80)
+        self.assertEqual(response.context["salary_earned"], 15000)
+        self.assertTrue(response.context["commission_eligible"])
+        self.assertEqual(response.context["commission"], 40)
+
+    def test_divisional_manager_dashboard_shows_team_and_salary_progress(self):
+        manager = User.objects.create_user(
+            "division-manager", password="pass12345", phone="01711112223",
+            role=User.Role.DIV_MANAGER, reports_to=self.admin, division=self.dhaka,
+        )
+        leader = User.objects.create_user(
+            "division-leader", password="pass12345", phone="01711112224",
+            role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka,
+        )
+        salesperson = User.objects.create_user(
+            "district-officer", password="pass12345", phone="01711112225",
+            role=User.Role.DISTRICT_SALES, reports_to=leader,
+            division=self.dhaka, district=self.district,
+        )
+        Target.objects.create(
+            user=manager, set_by=self.admin, metric="REVENUE",
+            year=self.today.year, month=self.today.month, value=1000,
+        )
+        Target.objects.create(
+            user=leader, set_by=manager, metric="REVENUE",
+            year=self.today.year, month=self.today.month, value=500,
+        )
+        Target.objects.create(
+            user=salesperson, set_by=manager, metric="REVENUE",
+            year=self.today.year, month=self.today.month, value=1000,
+        )
+        for owner, amount in ((leader, 400), (salesperson, 700)):
+            client = Client.objects.create(
+                name=f"Customer {owner.username}", division=self.dhaka,
+                district=self.district, owner=owner,
+            )
+            Sale.objects.create(
+                client=client, user=owner, amount=amount, sold_on=self.today,
+                status=Sale.Status.APPROVED,
+            )
+        client = Client.objects.get(owner=salesperson)
+        Visit.objects.create(
+            client=client, user=salesperson, purpose="Visit", check_in_at=timezone.now(),
+            check_in_lat="23.810300", check_in_lng="90.412500",
+            check_out_at=timezone.now(), met_person_name="Contact",
+            met_person_phone="01711112225",
+        )
+        FollowUp.objects.create(
+            client=client, assigned_to=salesperson, assigned_by=manager,
+            due_date=self.today - timedelta(days=1),
+        )
+        FollowUp.objects.create(
+            client=client, assigned_to=salesperson, assigned_by=manager,
+            due_date=self.today, status=FollowUp.Status.DONE, completed_at=timezone.now(),
+        )
+
+        self.login(manager)
+        response = self.client.get(reverse("dashboard"))
+        self.assertTemplateUsed(response, "accounts/division_manager_dashboard.html")
+        self.assertEqual(response.context["achievement"], 110)
+        self.assertEqual(response.context["salary_earned"], 22000)
+        self.assertEqual(response.context["commission"], 22)
+        self.assertEqual(response.context["visit_count"], 1)
+        self.assertEqual(response.context["followups_overdue"], 1)
+        self.assertEqual(response.context["followups_done"], 1)
+        self.assertEqual(response.context["leader_rows"][0]["dso_count"], 1)
+        self.assertEqual(response.context["leader_rows"][0]["achievement"], 80)
+        self.assertEqual(response.context["below_threshold"][0]["user"], salesperson)
+        self.assertContains(response, "Live attendance")
+
+        salary_response = self.client.get(reverse("salary_overview"), {
+            "ym": f"{self.today.year}-{self.today.month:02d}",
+        })
+        self.assertTemplateUsed(salary_response, "performance/salary_overview.html")
+        self.assertTrue(salary_response.context["is_manager"])
+        self.assertEqual(salary_response.context["rows"][0]["employee"], manager)
+        self.assertEqual(salary_response.context["rows"][0]["earned_salary"], 22000)
+        self.assertEqual(salary_response.context["rows"][0]["commission"], 22)
 
     def test_dashboard_filters_monthly_metrics_by_division(self):
         other_district = District.objects.create(

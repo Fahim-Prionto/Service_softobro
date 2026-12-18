@@ -1,3 +1,8 @@
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pyotp
+
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.views import LoginView
@@ -8,22 +13,20 @@ from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
-from django.utils.http import url_has_allowed_host_and_scheme
-import pyotp
-
-from django.utils import timezone
 
 from apps.clients.models import Client
-from datetime import timedelta
-
 from apps.followups.models import FollowUp
 from apps.geo.models import District, Division, Upazila
-from apps.performance.models import CommissionSettings, Sale, Target
-from apps.performance.models import CommissionRecord
-from apps.performance.services import month_actuals
+from apps.performance.models import CommissionRecord, CommissionSettings, Sale, Target
+from apps.performance.services import (
+    DISTRICT_SALES_ALLOWANCES, DISTRICT_SALES_BASIC_SALARY, DIVISION_MANAGER_ALLOWANCES,
+    DIVISION_MANAGER_BASIC_SALARY, district_sales_payroll, division_manager_payroll, month_actuals,
+)
 from apps.performance.utils import month_bounds, parse_ym
 from apps.reports.models import DailyReport
 from apps.visits.models import Visit
@@ -306,12 +309,16 @@ def _district_performance(employee_rows):
 @login_required
 def dashboard(request):
     me = request.user
-    team = me.visible_users().exclude(pk=me.pk)
-    counts = [(label, team.filter(role=value).count()) for value, label in User.Role.choices
-              if value != User.Role.SUPER_ADMIN]
     today = timezone.localdate()
     year, month = parse_ym(request.GET.get("ym")) or (today.year, today.month)
     ym = f"{year}-{month:02d}"
+    if me.role == User.Role.DISTRICT_SALES:
+        return _district_sales_dashboard(request, me, today, year, month, ym)
+    if me.role == User.Role.DIV_MANAGER:
+        return _division_manager_dashboard(request, me, today, year, month, ym)
+    team = me.visible_users().exclude(pk=me.pk)
+    counts = [(label, team.filter(role=value).count()) for value, label in User.Role.choices
+              if value != User.Role.SUPER_ADMIN]
     base_users = me.visible_users().distinct()
     filters = _dashboard_filters(me, base_users, request)
     performance_users = list(filters["users"])
@@ -374,6 +381,159 @@ def dashboard(request):
         "performance": performance, "employee_rows": employee_rows, "district_rows": district_rows,
         **filters,
         **work_summary(me, today)})
+
+
+def _district_sales_dashboard(request, me, today, year, month, ym):
+    start, end = month_bounds(year, month)
+    actuals = month_actuals([me.pk], year, month)[me.pk]
+    target = Target.objects.filter(
+        user=me, metric=Target.Metric.REVENUE, year=year, month=month,
+    ).values_list("value", flat=True).first()
+    sales = actuals[Target.Metric.REVENUE]
+    settings = CommissionSettings.load()
+    payroll = district_sales_payroll(sales, target, settings)
+
+    month_visits = Visit.objects.filter(
+        user=me, check_in_at__date__gte=start, check_in_at__date__lt=end,
+    )
+    pending_followups = FollowUp.objects.filter(
+        assigned_to=me, status=FollowUp.Status.PENDING,
+    )
+    followup_rows = list(pending_followups.select_related("client").order_by("due_date")[:2])
+    for followup in followup_rows:
+        followup.dashboard_status = (
+            "Overdue" if followup.due_date < today
+            else "Today" if followup.due_date == today
+            else "Upcoming"
+        )
+
+    attendance = attendance_for_users([me.pk], today)[me.pk]
+    return render(request, "accounts/district_sales_dashboard.html", {
+        "ym": ym,
+        "target": target,
+        "sales": sales,
+        "achievement": payroll["achievement"],
+        "minimum_achievement": settings.minimum_achievement_pct,
+        "commission_rate": settings.sales_commission_pct,
+        "commission": payroll["commission"],
+        "commission_eligible": payroll["eligible"],
+        "salary_basic": DISTRICT_SALES_BASIC_SALARY,
+        "salary_allowances": DISTRICT_SALES_ALLOWANCES,
+        "salary_earned": payroll["earned_salary"],
+        "visits_today": month_visits.filter(check_in_at__date=today).count(),
+        "visits_month": month_visits.count(),
+        "recent_visits": month_visits.select_related("client").prefetch_related("photos")[:2],
+        "new_clients_today": Client.objects.filter(
+            owner=me, created_at__date=today,
+        ).count(),
+        "new_clients_month": Client.objects.filter(
+            owner=me, created_at__date__gte=start, created_at__date__lt=end,
+        ).count(),
+        "followups_overdue": pending_followups.filter(due_date__lt=today).count(),
+        "followups_today": pending_followups.filter(due_date=today).count(),
+        "followups_upcoming": pending_followups.filter(due_date__gt=today).count(),
+        "followups_done": FollowUp.objects.filter(
+            assigned_to=me, status=FollowUp.Status.DONE,
+            completed_at__date__gte=start, completed_at__date__lt=end,
+        ).count(),
+        "recent_followups": followup_rows,
+        "today_attendance": attendance,
+        "today": today,
+    })
+
+
+def _division_manager_dashboard(request, manager, today, year, month, ym):
+    start, end = month_bounds(year, month)
+    members = list(manager.visible_users().select_related(
+        "reports_to", "division", "district", "upazila__district",
+    ).order_by("first_name", "last_name", "username"))
+    member_ids = [member.pk for member in members]
+    actuals = month_actuals(member_ids, year, month)
+    targets = dict(Target.objects.filter(
+        user_id__in=member_ids, metric=Target.Metric.REVENUE, year=year, month=month,
+    ).values_list("user_id", "value"))
+    cfg = CommissionSettings.load()
+
+    active_members = [member for member in members if member.is_active and member.pk != manager.pk]
+    team_ids = [member.pk for member in active_members]
+    total_sales = sum((actuals[member_id]["REVENUE"] for member_id in member_ids), Decimal("0.00"))
+    manager_payroll = division_manager_payroll(total_sales, targets.get(manager.pk), cfg)
+    manager_target = targets.get(manager.pk)
+
+    leaders = [
+        member for member in active_members
+        if member.role == User.Role.DIV_SALES and member.reports_to_id == manager.pk
+    ]
+    district_salespeople = [
+        member for member in active_members if member.role == User.Role.DISTRICT_SALES
+    ]
+    direct_dso_counts = dict(User.objects.filter(
+        role=User.Role.DISTRICT_SALES, is_active=True,
+        reports_to_id__in=[leader.pk for leader in leaders],
+    ).values_list("reports_to_id").annotate(total=Count("pk")))
+
+    def progress_row(member):
+        sales = actuals[member.pk]["REVENUE"]
+        target = targets.get(member.pk)
+        achievement = sales * 100 / target if target else None
+        return {
+            "user": member,
+            "district": member.district or (
+                member.upazila.district if member.upazila_id else None
+            ),
+            "sales": sales,
+            "target": target,
+            "achievement": achievement,
+            "progress": min(max(achievement, Decimal("0")), Decimal("100")) if achievement is not None else 0,
+            "dso_count": direct_dso_counts.get(member.pk, 0),
+        }
+
+    leader_rows = [progress_row(leader) for leader in leaders]
+    leader_rows.sort(key=lambda row: (
+        row["achievement"] is not None, row["achievement"] or Decimal("0")
+    ), reverse=True)
+    dso_rows = [progress_row(employee) for employee in district_salespeople]
+    below_threshold = [
+        row for row in dso_rows
+        if row["achievement"] is not None and row["achievement"] < cfg.minimum_achievement_pct
+    ]
+    below_threshold.sort(key=lambda row: row["achievement"])
+
+    team_attendance = attendance_for_users(team_ids, today)
+    checked_in = sum(item["status"] in ("Present", "Late") for item in team_attendance.values())
+    warning_threshold = max(cfg.minimum_achievement_pct - Decimal("10"), Decimal("0"))
+    pending_followups = FollowUp.objects.filter(
+        assigned_to_id__in=member_ids, status=FollowUp.Status.PENDING,
+    )
+    return render(request, "accounts/division_manager_dashboard.html", {
+        "manager": manager,
+        "ym": ym,
+        "month_date": date(year, month, 1),
+        "team_count": len(team_ids),
+        "checked_in": checked_in,
+        "sales": total_sales,
+        "target": manager_target,
+        "achievement": manager_payroll["achievement"],
+        "progress": min(max(manager_payroll["achievement"], Decimal("0")), Decimal("100"))
+        if manager_payroll["achievement"] is not None else 0,
+        "salary_basic": DIVISION_MANAGER_BASIC_SALARY,
+        "salary_allowances": DIVISION_MANAGER_ALLOWANCES,
+        "salary_earned": manager_payroll["earned_salary"],
+        "commission": manager_payroll["commission"],
+        "commission_eligible": manager_payroll["eligible"],
+        "commission_rate": cfg.div_manager_commission_pct,
+        "minimum_achievement": cfg.minimum_achievement_pct,
+        "warning_threshold": warning_threshold,
+        "visit_count": sum(actuals[member_id]["VISITS"] for member_id in member_ids),
+        "leader_rows": leader_rows,
+        "below_threshold": below_threshold,
+        "below_threshold_count": len(below_threshold),
+        "followups_overdue": pending_followups.filter(due_date__lt=today).count(),
+        "followups_done": FollowUp.objects.filter(
+            assigned_to_id__in=member_ids, status=FollowUp.Status.DONE,
+            completed_at__date__gte=start, completed_at__date__lt=end,
+        ).count(),
+    })
 
 
 @login_required

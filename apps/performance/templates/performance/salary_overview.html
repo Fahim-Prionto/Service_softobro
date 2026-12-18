@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="bar page-header">
+  <div><p class="page-eyebrow">{{ staff_label }}</p><h2>{% trans "Salary & progress" %}</h2>
+    <p class="page-subtitle">{% if is_manager %}{% trans "Monthly salary and division commission estimate." %}{% else %}{% trans "Monthly target, salary estimate and sales commission for each active district salesperson." %}{% endif %}</p></div>
+  {% if not is_manager %}<a class="btn light" href="{% url 'commission_settings' %}">{% trans "Commission settings" %}</a>{% endif %}
+</div>
+<form method="get" class="filters salary-month-filter">
+  <label>{% trans "Month" %}<input type="month" name="ym" value="{{ ym }}"></label>
+  <button class="btn">{% trans "Apply" %}</button>
+</form>
+<div class="salary-summary">
+  <div class="card stat"><small>{{ staff_label }}</small><b>{{ staff_count }}</b></div>
+  <div class="card stat"><small>{% trans "Estimated salary total (BDT)" %}</small><b>{{ salary_total|floatformat:"-2" }}</b></div>
+  <div class="card stat"><small>{% trans "Estimated commission total (BDT)" %}</small><b>{{ commission_total|floatformat:"-2" }}</b></div>
+</div>
+<section class="card salary-table-card">
+  <p class="salary-policy">{% trans "Full salary at" %} {{ minimum_achievement|floatformat:"-2" }}% {% trans "target achievement; below that, salary is proportional. Commission" %}: {{ commission_rate|floatformat:"-2" }}% {% trans "of approved sales when the threshold is met." %}</p>
+  <div class="scroll"><table class="grid salary-grid">
+    <thead><tr>
+      <th>{% trans "Employee" %}</th><th>{% trans "District" %}</th>
+      <th>{% trans "Sales / target (BDT)" %}</th><th>{% trans "Progress" %}</th>
+      <th>{% trans "Basic (BDT)" %}</th><th>{% trans "TA/DA, mobile & other (BDT)" %}</th>
+      <th>{% trans "Salary earned (BDT)" %}</th><th>{% trans "Commission (BDT)" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><b>{{ row.employee.display_name }}</b></td>
+          <td>{{ row.district|default:"—" }}</td>
+          <td>{{ row.sales|floatformat:"-2" }} / {% if row.target != None %}{{ row.target|floatformat:"-2" }}{% else %}—{% endif %}</td>
+          <td>
+            {% if row.achievement != None %}
+              <div class="salary-progress"><span style="width:{{ row.progress }}%"></span><i style="left:{{ minimum_achievement }}%"></i></div>
+              <span>{{ row.achievement|floatformat:"-2" }}%</span>
+            {% else %}<span class="muted">{% trans "No target" %}</span>{% endif %}
+          </td>
+          <td>{{ row.basic|floatformat:"-2" }}</td><td>{{ row.allowances|floatformat:"-2" }}</td>
+          <td>{% if row.earned_salary != None %}{{ row.earned_salary|floatformat:"-2" }}{% else %}—{% endif %}</td>
+          <td>{{ row.commission|floatformat:"-2" }}{% if row.eligible %}<small class="salary-eligible">{% trans "Eligible" %}</small>{% else %}<small class="muted">{% trans "Below threshold" %}</small>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="muted">{% trans "No active District Sales employees found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

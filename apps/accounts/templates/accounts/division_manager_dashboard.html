@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="manager-dashboard">
+  <header class="manager-header">
+    <div><p class="page-eyebrow">{% trans "Divisional manager" %}</p><h2>{{ manager.area_display }}</h2><p class="page-subtitle">{{ month_date|date:"F Y" }}</p></div>
+    <a class="manager-notifications" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}">♢</a>
+  </header>
+  <form method="get" class="manager-month-form">
+    <label>{% trans "Month" %}<input type="month" name="ym" value="{{ ym }}"></label>
+    <button class="btn light">{% trans "Apply" %}</button>
+  </form>
+
+  <section class="manager-stats">
+    <div class="manager-stat"><small>{% trans "Checked in today" %}</small><b>{{ checked_in }} / {{ team_count }}</b></div>
+    <div class="manager-stat"><small>{% trans "Sales (month)" %}</small><b>৳ {{ sales|floatformat:"-2" }}</b></div>
+    <div class="manager-stat"><small>{% trans "Division target" %}</small><b>{% if achievement != None %}{{ achievement|floatformat:"-2" }}%{% else %}—{% endif %}</b>
+      {% if target %}<div class="manager-progress"><span style="width:{{ progress }}%"></span><i style="left:{{ minimum_achievement }}%"></i></div>{% endif %}
+    </div>
+    <div class="manager-stat"><small>{% trans "Completed visits (month)" %}</small><b>{{ visit_count }}</b></div>
+  </section>
+
+  <section class="manager-section">
+    <div class="manager-section-heading"><h3>{% trans "Team leader performance" %}</h3><span>{{ leader_rows|length }}</span></div>
+    {% for row in leader_rows %}
+      <div class="manager-leader">
+        <div class="manager-row-heading"><span>{{ row.user.display_name }} <small>({{ row.dso_count }} DSO)</small></span><b>{% if row.achievement != None %}{{ row.achievement|floatformat:"-2" }}%{% else %}—{% endif %}</b></div>
+        {% if row.achievement != None %}
+          <div class="manager-progress {% if row.achievement >= minimum_achievement %}is-met{% elif row.achievement >= warning_threshold %}is-near{% else %}is-low{% endif %}">
+            <span style="width:{{ row.progress }}%"></span><i style="left:{{ minimum_achievement }}%"></i>
+          </div>
+        {% else %}<small class="muted">{% trans "No target set" %}</small>{% endif %}
+      </div>
+    {% empty %}
+      <p class="manager-empty">{% trans "No active Divisional Sales team leaders." %}</p>
+    {% endfor %}
+    <p class="manager-note">{% trans "Target progress shows each team leader's own sales; DSO counts show their direct District Sales team." %}</p>
+  </section>
+
+  <section class="manager-section">
+    <div class="manager-section-heading"><h3>{% trans "DSOs below target threshold" %}</h3><span class="manager-alert-count">{{ below_threshold_count }}</span></div>
+    {% for row in below_threshold %}
+      <div class="manager-dso-row">
+        <span><b>{{ row.user.display_name }} · {{ row.district|default:"—" }}</b>
+          <small>{% trans "Team" %}: {{ row.user.reports_to.display_name|default:"—" }}</small></span>
+        <b>{{ row.achievement|floatformat:"-2" }}%</b>
+      </div>
+    {% empty %}
+      <p class="manager-empty">{% trans "No District Sales officers are below the threshold." %}</p>
+    {% endfor %}
+  </section>
+
+  <section class="manager-section">
+    <div class="manager-section-heading"><h3>{% trans "Follow-ups across division" %}</h3></div>
+    <div class="manager-followup-stats">
+      <div class="manager-followup-overdue"><small>{% trans "Overdue" %}</small><b>{{ followups_overdue }}</b></div>
+      <div class="manager-followup-done"><small>{% trans "Done this month" %}</small><b>{{ followups_done }}</b></div>
+    </div>
+  </section>
+
+  <section class="manager-section manager-salary" id="salary">
+    <div class="manager-section-heading"><h3>{% trans "Monthly salary" %}</h3><span>{% trans "Manager" %}</span></div>
+    <div class="manager-pay-row"><span>{% trans "Basic salary" %}</span><b>{{ salary_basic|floatformat:"-2" }} BDT</b></div>
+    <div class="manager-pay-row"><span>{% trans "TA/DA, mobile & other allowance" %}</span><b>{{ salary_allowances|floatformat:"-2" }} BDT</b></div>
+    <div class="manager-pay-row manager-pay-total"><span>{% trans "Salary earned" %}</span><b>{% if salary_earned != None %}{{ salary_earned|floatformat:"-2" }} BDT{% else %}—{% endif %}</b></div>
+    <p class="manager-note">{% trans "Full salary at or above" %} {{ minimum_achievement|floatformat:"-2" }}%; {% trans "below that salary is proportional to target achievement." %}</p>
+    <div class="manager-pay-row manager-commission-row"><span>{% trans "Division sales commission" %} ({{ commission_rate|floatformat:"-2" }}%)</span>
+      <b>{% if commission_eligible %}{{ commission|floatformat:"-2" }} BDT{% else %}0.00 BDT{% endif %}</b></div>
+    <p class="manager-note">{% if commission_eligible %}{% trans "Threshold met; commission is estimated from approved division sales." %}{% else %}{% trans "Commission is not earned until the minimum target is met." %}{% endif %}</p>
+  </section>
+
+  <div class="manager-actions">
+    <a class="btn light" href="{% url 'salary_overview' %}?ym={{ ym }}">▣ {% trans "Salary report" %}</a>
+    <a class="btn light" href="{% url 'attendance_dashboard' %}">⌖ {% trans "Live attendance" %}</a>
+  </div>
+</div>
+{% endblock %}

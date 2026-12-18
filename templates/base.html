@@ -27,6 +27,7 @@
     <a href="{% url 'followup_list' %}" data-nav="followups"><span class="nav-icon">↻</span>{% trans "Follow-ups" %}</a>
     <a href="{% url 'sale_list' %}" data-nav="sales"><span class="nav-icon">৳</span>{% trans "Sales" %}</a>
     <a href="{% url 'targets' %}" data-nav="targets"><span class="nav-icon">◎</span>{% trans "Targets" %}</a>
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'salary_overview' %}" data-nav="salary"><span class="nav-icon">৳</span>{% trans "Salary" %}</a>{% endif %}
     <a href="{% url 'commission_list' %}" data-nav="commission"><span class="nav-icon">%</span>{% trans "Commission" %}</a>
     <a href="{% url 'report_today' %}" data-nav="reports"><span class="nav-icon">▤</span>{% trans "Daily report" %}</a>
     {% if user.creatable_roles %}<a href="{% url 'report_team' %}"><span class="nav-icon">▦</span>{% trans "Team reports" %}</a>{% endif %}

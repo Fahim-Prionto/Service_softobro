@@ -15,6 +15,47 @@ CENT = Decimal("0.01")
 ZERO = Decimal("0")
 q2 = lambda x: Decimal(x).quantize(CENT, rounding=ROUND_HALF_UP)
 
+DISTRICT_SALES_BASIC_SALARY = Decimal("8000.00")
+DISTRICT_SALES_ALLOWANCES = Decimal("7000.00")
+DIVISION_MANAGER_BASIC_SALARY = Decimal("15000.00")
+DIVISION_MANAGER_ALLOWANCES = Decimal("7000.00")
+
+
+def salary_payroll(sales, target, basic_salary, allowances, commission_rate, minimum_achievement):
+    achievement = sales * 100 / target if target else None
+    eligible = achievement is not None and achievement >= minimum_achievement
+    earned_salary = None
+    commission = ZERO
+    if achievement is not None:
+        salary_ratio = min(max(achievement, ZERO) / 100, Decimal("1"))
+        if eligible:
+            salary_ratio = Decimal("1")
+        earned_salary = q2((basic_salary + allowances) * salary_ratio)
+        if eligible:
+            commission = q2(sales * commission_rate / 100)
+    return {
+        "achievement": achievement,
+        "eligible": eligible,
+        "earned_salary": earned_salary,
+        "commission": commission,
+    }
+
+
+def district_sales_payroll(sales, target, settings=None):
+    settings = settings or CommissionSettings.load()
+    return salary_payroll(
+        sales, target, DISTRICT_SALES_BASIC_SALARY, DISTRICT_SALES_ALLOWANCES,
+        settings.sales_commission_pct, settings.minimum_achievement_pct,
+    )
+
+
+def division_manager_payroll(sales, target, settings=None):
+    settings = settings or CommissionSettings.load()
+    return salary_payroll(
+        sales, target, DIVISION_MANAGER_BASIC_SALARY, DIVISION_MANAGER_ALLOWANCES,
+        settings.div_manager_commission_pct, settings.minimum_achievement_pct,
+    )
+
 
 def month_actuals(ids, y, m):
     """{user_id: {metric: value}} for approved sales, completed visits and new clients in a month."""

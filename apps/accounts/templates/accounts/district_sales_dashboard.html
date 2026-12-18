@@ -1,0 +1,97 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="district-dashboard" id="home">
+  <header class="district-profile">
+    {% if user.photo %}<img class="district-avatar" src="{{ user.photo.url }}" alt="">{% else %}
+      <span class="district-avatar district-initials">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+    {% endif %}
+    <div class="district-profile-name"><b>{{ user.display_name }}</b><small>{{ user.get_role_display }} · {{ user.area_display }}</small></div>
+    {% if today_attendance.record %}
+      <span class="district-checkin">{% trans "Checked in" %} {{ today_attendance.record.check_in_at|date:"H:i" }}</span>
+    {% else %}
+      <a class="district-checkin district-checkin-link" href="{% url 'attendance_check_in' %}">{% trans "Check in" %}</a>
+    {% endif %}
+  </header>
+
+  <section class="district-section district-target">
+    <div class="district-target-heading">
+      <b>{% trans "Monthly sales target" %}</b>
+      <form method="get" class="district-month-form">
+        <input type="month" name="ym" value="{{ ym }}" aria-label="{% trans 'Select month' %}">
+      </form>
+    </div>
+    {% if target %}
+      <div class="district-progress" role="progressbar" aria-valuenow="{% if achievement > 100 %}100{% else %}{{ achievement|floatformat:0 }}{% endif %}" aria-valuemin="0" aria-valuemax="100">
+        <span style="width:{% if achievement > 100 %}100{% else %}{{ achievement }}{% endif %}%"></span>
+        <i style="left:{{ minimum_achievement }}%" title="{% trans 'Salary and commission threshold' %}"></i>
+      </div>
+      <div class="district-target-detail">
+        <span>{{ sales|floatformat:"-2" }} / {{ target|floatformat:"-2" }} BDT</span>
+        <b>{{ achievement|floatformat:"-2" }}%</b>
+      </div>
+      <small>{% trans "Minimum for full salary and commission" %}: {{ minimum_achievement|floatformat:"-2" }}%</small>
+    {% else %}
+      <p class="district-empty">{% trans "No sales target set for this month." %} <a href="{% url 'targets' %}?ym={{ ym }}">{% trans "View targets" %}</a></p>
+    {% endif %}
+  </section>
+
+  <section class="district-section" id="visits">
+    <div class="district-section-heading"><h2>{% trans "Client visits" %}</h2><a href="{% url 'visit_list' %}">{% trans "View all" %}</a></div>
+    <div class="district-stats district-stats-two">
+      <div class="district-stat"><small>{% trans "Today" %}</small><b>{{ visits_today }}</b></div>
+      <div class="district-stat"><small>{% trans "This month" %}</small><b>{{ visits_month }}</b></div>
+    </div>
+    <div class="district-visit-list">
+      {% for visit in recent_visits %}
+        <a class="district-list-row" href="{% url 'visit_detail' visit.pk %}">
+          <span><b>{{ visit.client.name }}</b><small>{{ visit.check_in_at|date:"M j · h:i A" }}{% if visit.photos.all %} · {% trans "photo added" %}{% endif %}</small></span>
+          <span class="district-pin" aria-hidden="true">⌖</span>
+        </a>
+      {% empty %}
+        <p class="district-empty">{% trans "No visits recorded this month yet." %}</p>
+      {% endfor %}
+    </div>
+    <a class="district-primary-action" href="{% url 'visit_start' %}">＋ {% trans "New client visit" %}</a>
+    <p class="district-new-client-count">{% trans "New clients" %}: {{ new_clients_today }} {% trans "today" %} · {{ new_clients_month }} {% trans "this month" %}</p>
+  </section>
+
+  <section class="district-section" id="followups">
+    <div class="district-section-heading"><h2>{% trans "Follow-ups" %}</h2><a href="{% url 'followup_list' %}">{% trans "View all" %}</a></div>
+    <div class="district-stats district-stats-four">
+      <div class="district-stat district-stat-overdue"><small>{% trans "Overdue" %}</small><b>{{ followups_overdue }}</b></div>
+      <div class="district-stat district-stat-today"><small>{% trans "Due today" %}</small><b>{{ followups_today }}</b></div>
+      <div class="district-stat"><small>{% trans "Upcoming" %}</small><b>{{ followups_upcoming }}</b></div>
+      <div class="district-stat district-stat-done"><small>{% trans "Done this month" %}</small><b>{{ followups_done }}</b></div>
+    </div>
+    <div class="district-visit-list">
+      {% for followup in recent_followups %}
+        <a class="district-list-row" href="{% url 'followup_list' %}">
+          <span><b>{{ followup.client.name }}</b><small>{% if followup.note %}{{ followup.note }} · {% endif %}{{ followup.due_date|date:"M j" }}</small></span>
+          <span class="district-status {% if followup.dashboard_status == 'Overdue' %}is-overdue{% elif followup.dashboard_status == 'Today' %}is-today{% endif %}">{% trans followup.dashboard_status %}</span>
+        </a>
+      {% empty %}
+        <p class="district-empty">{% trans "No pending follow-ups." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="district-section district-salary" id="salary">
+    <div class="district-section-heading"><h2>{% trans "Monthly salary" %}</h2><a href="{% url 'commission_list' %}">{% trans "Commission history" %}</a></div>
+    <div class="district-pay-row"><span>{% trans "Basic salary" %}</span><b>{{ salary_basic|floatformat:"-2" }} BDT</b></div>
+    <div class="district-pay-row"><span>{% trans "TA/DA, mobile & other allowance" %}</span><b>{{ salary_allowances|floatformat:"-2" }} BDT</b></div>
+    <div class="district-pay-row district-pay-total"><span>{% trans "Salary earned" %}</span><b>{% if salary_earned != None %}{{ salary_earned|floatformat:"-2" }} BDT{% else %}—{% endif %}</b></div>
+    <p class="district-pay-note">{% trans "At or above" %} {{ minimum_achievement|floatformat:"-2" }}%: {% trans "full salary" %}. {% trans "Below that: salary is proportional to target achievement." %}</p>
+    <div class="district-pay-row district-commission-row"><span>{% trans "Sales commission" %} ({{ commission_rate|floatformat:"-2" }}%)</span>
+      <b>{% if commission_eligible %}{{ commission|floatformat:"-2" }} BDT{% else %}0.00 BDT{% endif %}</b>
+    </div>
+    <p class="district-pay-note">{% if commission_eligible %}{% trans "Target threshold reached; commission is estimated from approved sales." %}{% else %}{% trans "Commission is paid only when the minimum target is reached." %}{% endif %}</p>
+  </section>
+
+  <nav class="district-bottom-nav" aria-label="{% trans 'Dashboard navigation' %}">
+    <a class="is-active" href="#home"><span>⌂</span>{% trans "Home" %}</a>
+    <a href="#visits"><span>⌖</span>{% trans "Visits" %}</a>
+    <a href="#followups"><span>▣</span>{% trans "Follow-up" %}</a>
+    <a href="#salary"><span>৳</span>{% trans "Salary" %}</a>
+  </nav>
+</div>
+{% endblock %}
