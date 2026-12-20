@@ -8,6 +8,9 @@ from django.contrib.auth import logout
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
+from django.contrib.contenttypes.models import ContentType
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse
@@ -37,7 +40,9 @@ from .forms import (
     ProfilePreferencesForm, ProtectedAuthenticationForm, TwoFactorCodeForm, TwoFactorPolicyForm,
     UserCreateForm, UserEditForm,
 )
-from .models import LoginLockout, TwoFactorSettings, User, invalidate_user_sessions
+from .models import (
+    DeletionRequest, LoginLockout, TwoFactorSettings, User, invalidate_user_sessions,
+)
 from .two_factor import (
     consume_recovery_code, hash_recovery_codes, new_recovery_codes, new_secret,
     verify_code,
@@ -624,6 +629,43 @@ def user_toggle(request, pk):
     target = get_object_or_404(User, pk=pk)
     if not request.user.can_manage(target):
         raise PermissionDenied
+    if target.is_active and request.user.role != User.Role.SUPER_ADMIN:
+        content_type = ContentType.objects.get_for_model(target)
+        existing = DeletionRequest.objects.filter(
+            requester=request.user,
+            target_content_type=content_type,
+            target_object_id=str(target.pk),
+            status=DeletionRequest.Status.PENDING,
+        ).exists()
+        if existing:
+            messages.warning(request, _("A deletion approval request is already pending for %(name)s.") % {
+                "name": target.display_name})
+        else:
+            DeletionRequest.objects.create(
+                requester=request.user,
+                target_content_type=content_type,
+                target_object_id=str(target.pk),
+                target_label=f"{target.display_name} ({target.get_role_display()}, {target.phone})",
+                reason=request.POST.get("reason", "").strip(),
+            )
+            from apps.notifications.services import notify
+            for admin in User.objects.filter(role=User.Role.SUPER_ADMIN, is_active=True):
+                notify(
+                    admin,
+                    "deletion_approval",
+                    _("Deletion approval requested"),
+                    _("%(name)s requested deletion of %(target)s.") % {
+                        "name": request.user.display_name,
+                        "target": target.display_name,
+                    },
+                    reverse("deletion_requests"),
+                    f"deletion-request:{request.user.pk}:{content_type.pk}:{target.pk}",
+                )
+            log(request, "DELETION_REQUEST", target,
+                f"{request.user.display_name} requested deletion of {target.display_name}",
+                reason=request.POST.get("reason", "").strip())
+            messages.success(request, _("Deletion request submitted for Super Admin approval."))
+        return redirect("user_list")
     target.is_active = not target.is_active
     target.save(update_fields=["is_active"])
     log(request, "USER_ACTIVATE" if target.is_active else "USER_DEACTIVATE", target, f"{'Activated' if target.is_active else 'Deactivated'} {target.display_name}")
@@ -665,6 +707,76 @@ def unlock_account(request, pk):
         username=lock.username)
     messages.success(request, _("Login unlocked for %(username)s.") % {"username": lock.username})
     return redirect("locked_accounts")
+
+
+@login_required
+def deletion_requests(request):
+    if request.user.role != User.Role.SUPER_ADMIN:
+        raise PermissionDenied
+    status = request.GET.get("status", DeletionRequest.Status.PENDING)
+    if status not in DeletionRequest.Status.values:
+        status = DeletionRequest.Status.PENDING
+    requests = DeletionRequest.objects.filter(status=status).select_related(
+        "requester", "reviewed_by", "target_content_type")
+    page = Paginator(requests, 25).get_page(request.GET.get("page"))
+    return render(request, "accounts/deletion_requests.html", {
+        "page": page,
+        "status": status,
+        "statuses": DeletionRequest.Status.choices,
+    })
+
+
+@login_required
+@require_POST
+def deletion_request_decide(request, pk):
+    if request.user.role != User.Role.SUPER_ADMIN:
+        raise PermissionDenied
+    deletion_request = get_object_or_404(DeletionRequest, pk=pk)
+    action = request.POST.get("action")
+    if action not in ("approve", "reject"):
+        raise Http404
+    if deletion_request.status != DeletionRequest.Status.PENDING:
+        messages.warning(request, _("This deletion request has already been reviewed."))
+        return redirect("deletion_requests")
+    if action == "approve":
+        try:
+            with transaction.atomic():
+                approved = deletion_request.approve(request.user)
+        except ProtectedError:
+            approved = False
+            messages.error(request, _("This record cannot be deleted because other records depend on it."))
+            return redirect("deletion_requests")
+        if approved:
+            log(request, "DELETION_APPROVED", deletion_request,
+                f"Approved deletion of {deletion_request.target_label}")
+            from apps.notifications.services import notify
+            notify(
+                deletion_request.requester,
+                "deletion_approved",
+                _("Deletion approved"),
+                _("Your deletion request for %(target)s was approved.") % {
+                    "target": deletion_request.target_label},
+                reverse("user_list"),
+                f"deletion-approved:{deletion_request.pk}",
+            )
+            messages.success(request, _("Deletion approved and completed."))
+    else:
+        if deletion_request.reject(request.user, request.POST.get("review_note", "").strip()):
+            log(request, "DELETION_REJECTED", deletion_request,
+                f"Rejected deletion of {deletion_request.target_label}",
+                note=deletion_request.review_note)
+            from apps.notifications.services import notify
+            notify(
+                deletion_request.requester,
+                "deletion_rejected",
+                _("Deletion rejected"),
+                _("Your deletion request for %(target)s was rejected.") % {
+                    "target": deletion_request.target_label},
+                reverse("user_list"),
+                f"deletion-rejected:{deletion_request.pk}",
+            )
+            messages.success(request, _("Deletion request rejected."))
+    return redirect("deletion_requests")
 
 
 class ProtectedLoginView(LoginView):

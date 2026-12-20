@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load i18n %}{% block content %}
+<h2>{% trans "Deletion approvals" %}</h2>
+<form class="filters" method="get">
+  <select name="status">
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn">{% trans "Filter" %}</button>
+</form>
+<div class="card scroll"><table class="grid">
+  <thead><tr><th>{% trans "Requested by" %}</th><th>{% trans "Information" %}</th><th>{% trans "Reason" %}</th><th>{% trans "Requested" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+  <tbody>
+  {% for request in page %}
+    <tr>
+      <td>{{ request.requester.display_name }}</td>
+      <td>{{ request.target_label }}</td>
+      <td>{{ request.reason|default:"-" }}</td>
+      <td>{{ request.created_at }}</td>
+      <td>{{ request.get_status_display }}</td>
+      <td>
+        {% if request.status == "PENDING" %}
+          <form method="post" action="{% url 'deletion_request_decide' request.pk %}" class="inline">
+            {% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button class="btn">{% trans "Approve" %}</button>
+          </form>
+          <form method="post" action="{% url 'deletion_request_decide' request.pk %}" class="inline">
+            {% csrf_token %}<input type="hidden" name="action" value="reject">
+            <input name="review_note" maxlength="500" placeholder="{% trans 'Review note' %}">
+            <button class="btn light">{% trans "Reject" %}</button>
+          </form>
+        {% else %}
+          {{ request.reviewed_by.display_name|default:"-" }}
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="muted">{% trans "No deletion requests." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -10,7 +10,7 @@ from apps.geo.models import District, Division, Upazila
 from apps.performance.models import Sale, Target
 from apps.reports.models import DailyReport
 from apps.visits.models import Visit
-from .models import User
+from .models import DeletionRequest, User
 
 
 class HierarchyTests(TestCase):
@@ -183,6 +183,36 @@ class HierarchyTests(TestCase):
         self.client.post(reverse("user_toggle", args=[mgr.pk]))
         self.client.logout()
         self.assertFalse(self.client.login(username=mgr.phone, password="pass12345"))
+
+    def test_non_super_admin_must_request_deletion_and_admin_must_approve(self):
+        manager = User.objects.create_user(
+            "manager", password="pass12345", phone="01710000010",
+            role=User.Role.DIV_MANAGER, reports_to=self.admin, division=self.dhaka)
+        target = User.objects.create_user(
+            "target", password="pass12345", phone="01710000011",
+            role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka)
+
+        self.client.force_login(manager)
+        response = self.client.post(reverse("user_toggle", args=[target.pk]), {"reason": "Duplicate account"})
+        self.assertEqual(response.status_code, 302)
+        target.refresh_from_db()
+        self.assertTrue(target.is_active)
+        request = DeletionRequest.objects.get(target_object_id=str(target.pk))
+        self.assertEqual(request.status, DeletionRequest.Status.PENDING)
+        self.assertEqual(request.reason, "Duplicate account")
+
+        self.client.force_login(self.admin)
+        session = self.client.session
+        session["two_factor_verified"] = True
+        session.save()
+        response = self.client.post(
+            reverse("deletion_request_decide", args=[request.pk]),
+            {"action": "approve"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(User.objects.filter(pk=target.pk).exists())
+        request.refresh_from_db()
+        self.assertEqual(request.status, DeletionRequest.Status.APPROVED)
 
 
 class DivisionDashboardTests(TestCase):

@@ -33,6 +33,7 @@
     {% if user.creatable_roles %}<a href="{% url 'report_team' %}"><span class="nav-icon">▦</span>{% trans "Team reports" %}</a>{% endif %}
     <a href="{% url 'user_list' %}" data-nav="users"><span class="nav-icon">◎</span>{% trans "My team" %}</a>
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'audit_list' %}"><span class="nav-icon">⌁</span>{% trans "Audit log" %}</a>{% endif %}
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'deletion_requests' %}" data-nav="deletion-requests"><span class="nav-icon">⊗</span>{% trans "Deletion approvals" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'locked_accounts' %}"><span class="nav-icon">⊘</span>{% trans "Locked accounts" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'two_factor_settings' %}"><span class="nav-icon">◉</span>{% trans "Two-factor policy" %}</a>{% endif %}
     {% if user.creatable_roles %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}

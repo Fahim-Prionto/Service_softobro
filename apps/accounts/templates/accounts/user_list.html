@@ -12,7 +12,9 @@
 <td>{{ u.reports_to.display_name|default:"-" }}</td><td>{{ u.phone }}</td>
 <td><span class="tag {% if u.is_active %}ok{% else %}off{% endif %}">{% if u.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</span></td>
 <td><a href="{% url 'user_edit' u.pk %}">Edit</a>
-<form method="post" action="{% url 'user_toggle' u.pk %}" class="inline">{% csrf_token %}<button class="link">{% if u.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}</button></form></td>
+<form method="post" action="{% url 'user_toggle' u.pk %}" class="inline">{% csrf_token %}
+{% if u.is_active and user.role != "SUPER_ADMIN" %}<input type="text" name="reason" maxlength="500" placeholder="{% trans 'Deletion reason' %}">{% endif %}
+<button class="link">{% if u.is_active %}{% if user.role == "SUPER_ADMIN" %}{% trans "Deactivate" %}{% else %}{% trans "Request deletion" %}{% endif %}{% else %}{% trans "Activate" %}{% endif %}</button></form></td>
 </tr>{% empty %}<tr><td colspan="7" class="muted">{% trans "No team members yet." %}</td></tr>{% endfor %}
 </table></div>
 <p class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}&role={{ role }}&status={{ status }}">Prev</a>{% endif %}

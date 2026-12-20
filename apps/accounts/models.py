@@ -1,5 +1,8 @@
 from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -152,6 +155,67 @@ class User(AbstractUser):
         from .two_factor import required_roles
 
         return self.role in required_roles()
+
+
+class DeletionRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", _("Pending")
+        APPROVED = "APPROVED", _("Approved")
+        REJECTED = "REJECTED", _("Rejected")
+
+    requester = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="deletion_requests")
+    target_content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    target_object_id = models.CharField(max_length=100)
+    target = GenericForeignKey("target_content_type", "target_object_id")
+    target_label = models.CharField(max_length=300)
+    reason = models.CharField(max_length=500, blank=True)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="deletion_status_created_idx"),
+        ]
+
+    def clean(self):
+        if self.requester_id and self.requester.role == User.Role.SUPER_ADMIN:
+            raise ValidationError(_("Super Admin deletion requests must be deleted directly."))
+
+    def approve(self, reviewer):
+        if reviewer.role != User.Role.SUPER_ADMIN or self.status != self.Status.PENDING:
+            return False
+        target = self.target
+        if target is None:
+            self.status = self.Status.APPROVED
+            self.reviewed_by = reviewer
+            self.reviewed_at = timezone.now()
+            self.review_note = _("Target no longer exists.")
+            self.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
+            return True
+        target.delete()
+        self.target = None
+        self.status = self.Status.APPROVED
+        self.reviewed_by = reviewer
+        self.reviewed_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "reviewed_at"])
+        return True
+
+    def reject(self, reviewer, note=""):
+        if reviewer.role != User.Role.SUPER_ADMIN or self.status != self.Status.PENDING:
+            return False
+        self.status = self.Status.REJECTED
+        self.reviewed_by = reviewer
+        self.reviewed_at = timezone.now()
+        self.review_note = str(note)[:500]
+        self.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
+        return True
 
 
 class LoginLockout(models.Model):
