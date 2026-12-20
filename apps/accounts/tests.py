@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.attendance.models import AttendanceRecord
 from apps.clients.models import Client
 from apps.followups.models import FollowUp
 from apps.geo.models import District, Division, Upazila
@@ -189,6 +190,10 @@ class HierarchyTests(TestCase):
             role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka)
         self.login(manager.username)
 
+        check_in_url = reverse("attendance_check_in")
+        self.assertEqual(self.client.get(check_in_url).status_code, 200)
+        self.assertEqual(self.client.post(check_in_url, {}).status_code, 200)
+
         for route_name in (
             "user_create", "client_create", "sale_create", "visit_start",
             "followup_create", "leave_request",
@@ -208,7 +213,20 @@ class HierarchyTests(TestCase):
         self.assertFalse(DeletionRequest.objects.exists())
         target.refresh_from_db()
         self.assertTrue(target.is_active)
-        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, "Check in")
+        self.assertContains(dashboard, check_in_url)
+
+        record = AttendanceRecord.objects.create(
+            user=manager, date=timezone.localdate(), check_in_at=timezone.now(),
+            check_in_lat="23.810300", check_in_lng="90.412500", check_in_accuracy=10,
+        )
+        check_out_url = reverse("attendance_check_out", args=[record.pk])
+        self.assertEqual(self.client.get(check_out_url).status_code, 200)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertContains(dashboard, "Check out")
+        self.assertContains(dashboard, check_out_url)
 
     def test_deactivated_user_cannot_login_and_scope_on_edit(self):
         self.login("admin")
@@ -308,7 +326,25 @@ class DivisionDashboardTests(TestCase):
         self.login(self.member)
         response = self.client.get(reverse("dashboard"))
         self.assertNotContains(response, "Division performance")
+        self.assertContains(response, "dashboard-attendance-top")
+        self.assertContains(response, reverse("attendance_check_in"))
+        self.assertLess(
+            response.content.decode().index("dashboard-attendance-top"),
+            response.content.decode().index("quick-actions"),
+        )
         self.assertEqual(response.context["division_rows"], [])
+
+        upazila = Upazila.objects.create(
+            district=self.district, name_en="Kaliganj", name_bn="কালীগঞ্জ", code="KAL")
+        upazila_sales = User.objects.create_user(
+            "upazila-sales", password="pass12345", phone="01711112226",
+            role=User.Role.UPAZILA_SALES, reports_to=self.member,
+            division=self.dhaka, district=self.district, upazila=upazila,
+        )
+        self.login(upazila_sales)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "dashboard-attendance-top")
+        self.assertContains(response, reverse("attendance_check_in"))
 
     def test_district_sales_dashboard_calculates_prorated_salary_and_commission_threshold(self):
         salesperson = User.objects.create_user(
@@ -341,6 +377,7 @@ class DivisionDashboardTests(TestCase):
         self.assertContains(response, "Call today")
         self.assertContains(response, "New client visit")
         self.assertContains(response, "Add sale")
+        self.assertContains(response, reverse("attendance_check_in"))
         self.assertEqual(response.context["achievement"], 75)
         self.assertEqual(response.context["salary_earned"], 11250)
         self.assertFalse(response.context["commission_eligible"])
@@ -422,6 +459,7 @@ class DivisionDashboardTests(TestCase):
         self.assertContains(response, "Live attendance")
         self.assertContains(response, "District sales officers")
         self.assertContains(response, "Attendance today")
+        self.assertContains(response, "Check in")
 
         filtered = self.client.get(reverse("dashboard"), {
             "leader": str(leader.pk), "below": "1",

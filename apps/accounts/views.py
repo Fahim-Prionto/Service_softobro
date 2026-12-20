@@ -566,8 +566,10 @@ def _division_manager_dashboard(request, manager, today, year, month, ym):
         row["attendance"] = team_attendance.get(employee_id, {}).get("status", "Absent")
         row["followups_overdue"] = overdue_by_user.get(employee_id, 0)
         row["followups_done"] = done_by_user.get(employee_id, 0)
+    today_attendance = attendance_for_users([manager.pk], today)[manager.pk]
     return render(request, "accounts/division_manager_dashboard.html", {
         "manager": manager,
+        "today_attendance": today_attendance,
         "ym": ym,
         "month_date": date(year, month, 1),
         "team_count": len(team_ids),

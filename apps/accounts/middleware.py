@@ -13,12 +13,14 @@ class DivisionManagerReadOnlyMiddleware:
         "two_factor_setup",
         "two_factor_verify",
         "two_factor_disable",
+        "attendance_check_in",
+        "attendance_check_out",
         "notifications:mark_read",
         "notifications:mark_all_read",
     }
     form_views = {
         "client_create", "client_edit", "followup_create", "visit_start", "visit_correct",
-        "attendance_check_in", "attendance_check_out", "attendance_correct", "leave_request",
+        "attendance_correct", "leave_request",
         "report_edit", "sale_create", "targets_set", "user_create", "user_edit",
     }
 

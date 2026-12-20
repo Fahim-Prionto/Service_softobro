@@ -116,17 +116,7 @@
 {% else %}
 <h2 class="page-title">{% trans "Welcome" %}, {{ user.display_name }}</h2>
 <p class="page-subtitle">{{ user.get_role_display }} · {{ user.area_display }}</p>
-<div class="quick-actions">
-  {% if open_visit %}<a class="card" href="{% url 'visit_detail' open_visit.pk %}"><small>{% trans "Open visit" %}</small><b>{{ open_visit.client.name }}</b></a>
-  {% else %}<a class="card" href="{% url 'visit_start' %}"><small>{% trans "Field work" %}</small><b>+ {% trans "Start a visit" %}</b></a>{% endif %}
-  <a class="card" href="{% url 'attendance_check_in' %}"><small>{% trans "Attendance" %}</small><b>{% trans "Check in" %}</b></a>
-  <a class="card" href="{% url 'report_today' %}"><small>{% trans "Reporting" %}</small><b>{% trans "Today's report" %}</b></a>
-  <a class="card" href="{% url 'client_create' %}"><small>{% trans "Contacts" %}</small><b>+ {% trans "Add client" %}</b></a>
-</div>
-<div class="dashboard-alerts">
-{% if open_visit %}<div class="msg">{% trans "You have an open visit at" %} <b>{{ open_visit.client.name }}</b>. <a href="{% url 'visit_detail' open_visit.pk %}">{% trans "Continue / check out" %}</a></div>{% endif %}
-</div>
-<div class="card attendance-card">
+<div class="card attendance-card dashboard-attendance-top">
   <div class="attendance-card-status">
     <div>
       <small>{% trans "Attendance today" %}</small>
@@ -135,12 +125,21 @@
       {% else %}
         <span class="tag warn">{% trans "Not checked in" %}</span>
       {% endif %}
+      {% if total %}<small class="dashboard-attendance-team">{% trans "Team" %}: {{ team_attendance.Present }} {% trans "present" %}, {{ team_attendance.Late }} {% trans "late" %}, {{ team_attendance.Absent }} {% trans "absent" %}, {{ team_attendance.Leave }} {% trans "on leave" %}</small>{% endif %}
     </div>
   </div>
   {% if today_attendance.record %}
     {% if today_attendance.record.is_open %}<a class="btn" href="{% url 'attendance_check_out' today_attendance.record.pk %}">{% trans "Check out" %}</a>{% else %}<span class="muted">{% trans "Checked out" %}</span>{% endif %}
   {% else %}<a class="btn" href="{% url 'attendance_check_in' %}">{% trans "Check in" %}</a>{% endif %}
-  {% if total %}<span class="muted">{% trans "Team" %}: {{ team_attendance.Present }} {% trans "present" %}, {{ team_attendance.Late }} {% trans "late" %}, {{ team_attendance.Absent }} {% trans "absent" %}, {{ team_attendance.Leave }} {% trans "on leave" %}</span>{% endif %}
+</div>
+<div class="quick-actions">
+  {% if open_visit %}<a class="card" href="{% url 'visit_detail' open_visit.pk %}"><small>{% trans "Open visit" %}</small><b>{{ open_visit.client.name }}</b></a>
+  {% else %}<a class="card" href="{% url 'visit_start' %}"><small>{% trans "Field work" %}</small><b>+ {% trans "Start a visit" %}</b></a>{% endif %}
+  <a class="card" href="{% url 'report_today' %}"><small>{% trans "Reporting" %}</small><b>{% trans "Today's report" %}</b></a>
+  <a class="card" href="{% url 'client_create' %}"><small>{% trans "Contacts" %}</small><b>+ {% trans "Add client" %}</b></a>
+</div>
+<div class="dashboard-alerts">
+{% if open_visit %}<div class="msg">{% trans "You have an open visit at" %} <b>{{ open_visit.client.name }}</b>. <a href="{% url 'visit_detail' open_visit.pk %}">{% trans "Continue / check out" %}</a></div>{% endif %}
 </div>
 {% if missing_yesterday %}<div class="msg error">{% trans "You have no submitted report for" %} {{ yesterday|date:"d M" }}. <a href="{% url 'report_edit' yesterday|date:'Y-m-d' %}">{% trans "Write it now" %}</a> ({% trans "it will be marked late" %}).</div>{% endif %}
 {% if fu_overdue %}<div class="msg error"><b>{{ fu_overdue }}</b> {% trans "overdue follow-ups" %}. <a href="{% url 'followup_list' %}">{% trans "Open" %}</a></div>{% endif %}

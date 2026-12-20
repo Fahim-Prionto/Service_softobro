@@ -3,7 +3,18 @@
 <div class="manager-dashboard" id="home">
   <header class="manager-header">
     <div><p class="page-eyebrow">{% trans "Divisional manager" %}</p><h2>{{ manager.area_display }}</h2><p class="page-subtitle">{{ month_date|date:"F Y" }}</p></div>
-    <a class="manager-notifications" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}">♢</a>
+    <div class="manager-header-actions">
+      {% if today_attendance.record %}
+        {% if today_attendance.record.is_open %}
+          <a class="manager-attendance-action" href="{% url 'attendance_check_out' today_attendance.record.pk %}">{% trans "Check out" %}</a>
+        {% else %}
+          <span class="manager-attendance-action is-done">{% trans "Checked out" %}</span>
+        {% endif %}
+      {% else %}
+        <a class="manager-attendance-action" href="{% url 'attendance_check_in' %}">{% trans "Check in" %}</a>
+      {% endif %}
+      <a class="manager-notifications" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}">♢</a>
+    </div>
   </header>
   <form method="get" class="manager-month-form">
     <label>{% trans "Month" %}<input type="month" name="ym" value="{{ ym }}"></label>

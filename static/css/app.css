@@ -72,6 +72,8 @@ h3{margin:20px 0 10px}.pager{color:var(--mut)}
 .dashboard-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.dashboard-stats .stat{min-height:118px;margin:0;border-top:3px solid #20a77f}.dashboard-stats .stat:nth-child(2){border-top-color:#557bd7}.dashboard-stats .stat:nth-child(3){border-top-color:#9a67d5}.dashboard-stats .stat:nth-child(4){border-top-color:#ef9d42}.dashboard-stats .stat:nth-child(5){border-top-color:#4dacc7}.dashboard-stats .stat:nth-child(6){border-top-color:#d85b78}.dashboard-stats .stat b{color:var(--fg)}
 .division-performance{margin-top:20px}.division-performance>summary{list-style:none;width:max-content;max-width:100%}.division-performance>summary::-webkit-details-marker{display:none}.division-period{margin-top:14px}.division-period label{color:var(--mut);font-weight:700}.division-performance .grid th,.division-performance .grid td{padding:10px 12px}.division-performance .pbar{min-width:100px;margin:0 0 3px}
 .attendance-card{display:flex;align-items:center;justify-content:space-between;gap:18px;border-left:4px solid #20a77f}.attendance-card-status{display:flex;align-items:center;gap:10px}.attendance-card-status .tag{font-size:13px;padding:5px 10px}
+.dashboard-attendance-top {margin:12px 0 16px}
+.dashboard-attendance-team {display:block;margin-top:5px;color:var(--mut);font-size:11px}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card,.msg {animation:rise .28s ease both}
 @media(max-width:900px){.side{position:fixed;left:-260px;width:248px;box-shadow:20px 0 40px rgba(0,0,0,.16);transition:left .22s ease}.side.open{left:0}main{width:100%;padding:76px 18px 36px}.sidebar-toggle{display:grid;position:fixed;top:16px;left:16px;width:42px;height:42px;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--fg);box-shadow:var(--shadow);z-index:40;font-size:20px}.sidebar-backdrop{display:none}.sidebar-backdrop.open{display:block;position:fixed;inset:0;background:rgba(10,20,26,.38);z-index:25}}
 @media(max-width:700px){body:not(.center){display:block}.bar{align-items:flex-start}.bar>span{flex-wrap:wrap;justify-content:flex-end}.filters{flex-direction:column;align-items:stretch}.filters input,.filters select{max-width:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}.grid th,.grid td{padding:11px 12px}.side h1{font-size:16px}}
@@ -241,6 +243,9 @@ h3{margin:20px 0 10px}.pager{color:var(--mut)}
 .manager-header {display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
 .manager-header h2 {margin:0;font-size:23px}
 .manager-header .page-subtitle {margin:2px 0 0;font-size:12px}
+.manager-header-actions {display:flex;align-items:center;gap:8px;flex-shrink:0}
+.manager-attendance-action {display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 10px;border-radius:8px;background:var(--pri);color:#fff;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.manager-attendance-action.is-done {border:1px solid var(--line);background:var(--bg);color:var(--mut)}
 .manager-notifications {color:var(--mut);font-size:21px;text-decoration:none}
 .manager-month-form {display:flex;align-items:flex-end;gap:8px;margin-bottom:12px}
 .manager-month-form label {display:grid;gap:3px;color:var(--mut);font-size:12px;font-weight:700}
@@ -285,6 +290,8 @@ h3{margin:20px 0 10px}.pager{color:var(--mut)}
 .manager-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
 @media(max-width:520px) {
   .manager-header h2 {font-size:20px}
+  .manager-header-actions {gap:5px}
+  .manager-attendance-action {padding:5px 7px;font-size:11px}
   .manager-section {padding:12px}
   .manager-actions {grid-template-columns:1fr}
 }
