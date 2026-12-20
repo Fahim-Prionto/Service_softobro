@@ -292,3 +292,109 @@ h3{margin:20px 0 10px}.pager{color:var(--mut)}
   .manager-followup-overdue {background:#40262c;color:#ff8d98}
   .manager-followup-done {background:#18372d;color:#68d3af}
 }
+
+.central-dashboard,.manager-dashboard,.district-dashboard {
+  --bg:#eef2f1;--card:#fff;--fg:#17252a;--mut:#5d6e72;--line:#d9e1e0;
+  --pri:#0f6b62;--pri-dark:#0f6b62;--pri-soft:#dcefec;color:var(--fg)
+}
+.central-dashboard {max-width:760px;margin:0 auto;padding-bottom:72px}
+.central-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.central-header h2 {margin:0;font-size:23px}
+.central-header p:last-child {margin:2px 0 0;color:var(--mut);font-size:12px}
+.central-eyebrow {margin:0;color:var(--pri);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.central-notification {color:var(--mut);font-size:22px;text-decoration:none}
+.central-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:9px;margin-bottom:12px}
+.central-filters label,.manager-dso-filters label {display:grid;gap:3px;color:var(--mut);font-size:11px;font-weight:600}
+.central-filters input,.central-filters select,.manager-dso-filters select {min-width:0;min-height:36px;padding:5px 8px;font-size:12px}
+.central-filters .btn {min-height:36px;padding:6px 12px}
+.central-card {margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--card);box-shadow:0 4px 14px rgba(36,57,73,.04)}
+.central-card-heading {display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.central-card-heading h3 {margin:0;font-size:15px}
+.central-card-heading>span,.central-card-heading>a {color:var(--mut);font-size:11px}
+.central-kpis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.central-kpi {min-width:0;padding:10px;border-radius:8px;background:var(--bg)}
+.central-kpi small,.central-kpi b {display:block}
+.central-kpi small {color:var(--mut);font-size:11px}
+.central-kpi b {font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.central-division {padding:8px;border:1px solid transparent;border-radius:8px}
+.central-division[open] {border-color:var(--pri);background:var(--pri-soft)}
+.central-division summary {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;cursor:pointer;list-style:none}
+.central-division summary::-webkit-details-marker {display:none}
+.central-division summary>span:first-child {display:flex;flex-direction:column;min-width:0}
+.central-division summary>span:first-child b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.central-division summary small {font-size:10px}
+.central-division summary strong {font-size:13px}
+.central-track {position:relative;grid-column:1/-1;height:8px;border-radius:8px;background:var(--bg)}
+.central-track i {display:block;height:100%;border-radius:8px;background:var(--pri)}
+.central-track i.is-low {background:#b3261e}
+.central-track>b {position:absolute;top:-2px;height:12px;border-left:2px solid var(--fg)}
+.central-division-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.central-division-details>div,.central-rules>div {display:flex;flex-direction:column;gap:2px}
+.central-division-details small,.central-rules small {color:var(--mut);font-size:10px}
+.central-division-details b,.central-rules b {font-size:12px}
+.central-note,.central-empty {margin:7px 0 0;color:var(--mut);font-size:11px}
+.central-alert {display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
+.central-alert:first-of-type {border-top:0}
+.central-alert>i {flex:none;width:9px;height:9px;margin-top:4px;border-radius:50%;background:#1b6e2f}
+.central-alert>i.is-amber {background:#c58a00}.central-alert>i.is-red {background:#b3261e}
+.central-rules {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.central-rules-link {margin-top:10px;font-size:12px}
+.central-dashboard .grid {min-width:620px;font-size:12px}
+.central-dashboard .grid th,.central-dashboard .grid td {padding:8px}
+.central-bottom-nav,.manager-bottom-nav {display:none}
+.manager-dashboard {max-width:720px;padding-bottom:8px}
+.manager-header h2 {font-size:21px}
+.manager-stat {border-radius:9px}
+.manager-progress>span {background:var(--pri)}
+.manager-progress.is-near>span {background:#c58a00}
+.manager-progress.is-low>span {background:#b3261e}
+.manager-dso-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;margin:4px 0 10px}
+.manager-dso-filters .manager-below-filter {display:flex;align-items:center;gap:6px;min-height:36px}
+.manager-dso-filters .manager-below-filter input {width:auto;min-height:auto}
+.manager-dso-filters .btn {min-height:36px;padding:5px 11px;font-size:12px}
+.manager-dso-table-wrap {overflow-x:auto}
+.manager-dso-table {width:100%;min-width:700px;border-collapse:collapse;font-size:11px}
+.manager-dso-table th,.manager-dso-table td {padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+.manager-dso-table th {color:var(--mut);font-size:10px;font-weight:600}
+.manager-dso-table td:first-child .manager-officer-name,.manager-dso-table td:first-child small {display:block}
+.manager-dso-table td:first-child small {color:var(--mut);font-size:10px}
+.manager-dso-table td .manager-progress {min-width:65px;margin:0 0 2px}
+.manager-attendance {display:inline-block;padding:2px 7px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.manager-attendance.is-present {background:#daf0df;color:#1b6e2f}
+.manager-attendance.is-late {background:#fbeccb;color:#9a5b00}
+.manager-attendance.is-absent {background:#f8dcd9;color:#b3261e}
+.manager-attendance.is-leave {background:#e5eafa;color:#5065a2}
+.manager-attendance-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.manager-attendance-stats>div {padding:9px;border-radius:8px;background:var(--bg)}
+.manager-attendance-stats small,.manager-attendance-stats b {display:block}
+.manager-attendance-stats small {font-size:10px}
+.manager-attendance-stats b {font-size:17px}
+.district-dashboard {max-width:520px}
+.district-progress>span {background:var(--pri)}
+.district-avatar {background:var(--pri-soft)}
+.district-initials {color:var(--pri)}
+.district-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.district-actions .btn {min-height:40px;padding:7px 9px;font-size:12px}
+.district-primary-action {display:none}
+.district-bottom-nav a.is-active {color:var(--pri)}
+@media(max-width:900px) {
+  .central-bottom-nav,.manager-bottom-nav {position:fixed;z-index:20;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px max(7px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+  .central-bottom-nav a,.manager-bottom-nav a {display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mut);font-size:10px;text-decoration:none}
+  .central-bottom-nav a span,.manager-bottom-nav a span {font-size:18px;line-height:1.25}
+  .central-bottom-nav a:focus,.manager-bottom-nav a:focus {color:var(--pri)}
+  .manager-dashboard {padding-bottom:64px}
+}
+@media(max-width:560px) {
+  .central-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .central-header h2 {font-size:20px}
+  .central-rules {grid-template-columns:1fr}
+  .manager-dso-filters {grid-template-columns:1fr 1fr}
+  .manager-attendance-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-color-scheme:dark) {
+  .central-dashboard,.manager-dashboard,.district-dashboard {--bg:#10171d;--card:#182129;--fg:#edf3f7;--mut:#9eabb6;--line:#2a3944;--pri:#42c59a;--pri-dark:#68d3af;--pri-soft:#18372d}
+  .manager-attendance.is-present {background:#18372d;color:#68d3af}
+  .manager-attendance.is-late {background:#3a3020;color:#efb45d}
+  .manager-attendance.is-absent {background:#40262c;color:#ff8d98}
+  .manager-attendance.is-leave {background:#252b42;color:#aab7ed}
+}

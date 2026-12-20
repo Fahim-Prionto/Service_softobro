@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load i18n %}
 {% block content %}
-<div class="manager-dashboard">
+<div class="manager-dashboard" id="home">
   <header class="manager-header">
     <div><p class="page-eyebrow">{% trans "Divisional manager" %}</p><h2>{{ manager.area_display }}</h2><p class="page-subtitle">{{ month_date|date:"F Y" }}</p></div>
     <a class="manager-notifications" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}">♢</a>
@@ -19,7 +19,7 @@
     <div class="manager-stat"><small>{% trans "Completed visits (month)" %}</small><b>{{ visit_count }}</b></div>
   </section>
 
-  <section class="manager-section">
+  <section class="manager-section" id="teams">
     <div class="manager-section-heading"><h3>{% trans "Team leader performance" %}</h3><span>{{ leader_rows|length }}</span></div>
     {% for row in leader_rows %}
       <div class="manager-leader">
@@ -36,17 +36,58 @@
     <p class="manager-note">{% trans "Target progress shows each team leader's own sales; DSO counts show their direct District Sales team." %}</p>
   </section>
 
-  <section class="manager-section">
-    <div class="manager-section-heading"><h3>{% trans "DSOs below target threshold" %}</h3><span class="manager-alert-count">{{ below_threshold_count }}</span></div>
-    {% for row in below_threshold %}
-      <div class="manager-dso-row">
-        <span><b>{{ row.user.display_name }} · {{ row.district|default:"—" }}</b>
-          <small>{% trans "Team" %}: {{ row.user.reports_to.display_name|default:"—" }}</small></span>
-        <b>{{ row.achievement|floatformat:"-2" }}%</b>
-      </div>
-    {% empty %}
-      <p class="manager-empty">{% trans "No District Sales officers are below the threshold." %}</p>
-    {% endfor %}
+  <section class="manager-section" id="dsos">
+    <div class="manager-section-heading"><h3>{% trans "District sales officers" %}</h3><span>{{ dso_rows|length }}</span></div>
+    <form method="get" class="manager-dso-filters">
+      <input type="hidden" name="ym" value="{{ ym }}">
+      <label>{% trans "Team leader" %}
+        <select name="leader">
+          <option value="">{% trans "All teams" %}</option>
+          {% for leader in leaders %}
+            <option value="{{ leader.pk }}" {% if selected_leader_id == leader.pk|stringformat:"s" %}selected{% endif %}>{{ leader.display_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{% trans "Sort by" %}
+        <select name="sort">
+          <option value="achievement" {% if sort_by == "achievement" %}selected{% endif %}>{% trans "Lowest achievement" %}</option>
+          <option value="achievement_desc" {% if sort_by == "achievement_desc" %}selected{% endif %}>{% trans "Highest achievement" %}</option>
+          <option value="name" {% if sort_by == "name" %}selected{% endif %}>{% trans "Name" %}</option>
+        </select>
+      </label>
+      <label class="manager-below-filter"><input type="checkbox" name="below" value="1" {% if below_only %}checked{% endif %}> {% trans "Below target only" %}</label>
+      <button class="btn light">{% trans "Filter" %}</button>
+    </form>
+    <div class="manager-dso-table-wrap">
+      <table class="manager-dso-table">
+        <thead><tr><th>{% trans "Officer" %}</th><th>{% trans "Team" %}</th><th>{% trans "Sales / target" %}</th><th>{% trans "Achievement" %}</th><th>{% trans "Attendance" %}</th><th>{% trans "Visits" %}</th><th>{% trans "Follow-ups done / overdue" %}</th></tr></thead>
+        <tbody>
+          {% for row in dso_rows %}
+            <tr>
+              <td><b class="manager-officer-name">{{ row.user.display_name }}</b><small>{{ row.district|default:"—" }}</small></td>
+              <td>{{ row.user.reports_to.display_name|default:"—" }}</td>
+              <td>{{ row.sales|floatformat:"-2" }} / {% if row.target != None %}{{ row.target|floatformat:"-2" }}{% else %}—{% endif %}</td>
+              <td>{% if row.achievement != None %}<div class="manager-progress {% if row.achievement >= minimum_achievement %}is-met{% elif row.achievement >= warning_threshold %}is-near{% else %}is-low{% endif %}"><span style="width:{{ row.progress }}%"></span><i style="left:{{ minimum_achievement }}%"></i></div>{{ row.achievement|floatformat:"-2" }}%{% else %}—{% endif %}</td>
+              <td><span class="manager-attendance is-{{ row.attendance|lower }}">{% trans row.attendance %}</span></td>
+              <td>{{ row.visits }}</td><td>{{ row.followups_done }} / {{ row.followups_overdue }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="manager-empty">{% trans "No District Sales officers match these filters." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="manager-note">{% trans "Black marker indicates the target threshold. Data shown is for the selected month." %}</p>
+  </section>
+
+  <section class="manager-section" id="attendance">
+    <div class="manager-section-heading"><h3>{% trans "Attendance today" %}</h3><span>{{ team_count }}</span></div>
+    <div class="manager-attendance-stats">
+      <div class="is-present"><small>{% trans "Present" %}</small><b>{{ attendance_counts.Present }}</b></div>
+      <div class="is-late"><small>{% trans "Late" %}</small><b>{{ attendance_counts.Late }}</b></div>
+      <div class="is-absent"><small>{% trans "Absent" %}</small><b>{{ attendance_counts.Absent }}</b></div>
+      <div class="is-leave"><small>{% trans "On leave" %}</small><b>{{ attendance_counts.Leave }}</b></div>
+    </div>
   </section>
 
   <section class="manager-section">
@@ -72,5 +113,11 @@
     <a class="btn light" href="{% url 'salary_overview' %}?ym={{ ym }}">▣ {% trans "Salary report" %}</a>
     <a class="btn light" href="{% url 'attendance_dashboard' %}">⌖ {% trans "Live attendance" %}</a>
   </div>
+  <nav class="manager-bottom-nav" aria-label="{% trans 'Dashboard navigation' %}">
+    <a href="#home"><span>⌂</span>{% trans "Home" %}</a>
+    <a href="#teams"><span>▤</span>{% trans "Teams" %}</a>
+    <a href="#dsos"><span>♙</span>{% trans "DSOs" %}</a>
+    <a href="#salary"><span>৳</span>{% trans "Salary" %}</a>
+  </nav>
 </div>
 {% endblock %}

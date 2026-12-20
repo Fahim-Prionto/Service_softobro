@@ -10,7 +10,7 @@
 {% if r.submitted_at %}<tr><th>Submitted</th><td>{{ r.submitted_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
 {% if r.reviewed_by %}<tr><th>Reviewed by</th><td>{{ r.reviewed_by.display_name }}, {{ r.reviewed_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
 {% if r.manager_comment %}<tr><th>Manager's comment</th><td>{{ r.manager_comment|linebreaksbr }}</td></tr>{% endif %}
-</table>{% if mine and r.is_editable %}<p><a class="btn" href="{% url 'report_edit' r.date|date:'Y-m-d' %}">Edit report</a></p>{% endif %}</div>
+</table>{% if mine and r.is_editable and user.role != 'DIV_MANAGER' %}<p><a class="btn" href="{% url 'report_edit' r.date|date:'Y-m-d' %}">Edit report</a></p>{% endif %}</div>
 <div class="card"><b>{% trans "Attendance" %}:</b> {% trans attendance.status %}
 {% if attendance.record %} · {{ attendance.record.check_in_at|date:"h:i A" }} – {{ attendance.record.check_out_at|date:"h:i A"|default:"—" }}
 {% if attendance.hours_worked %} · {{ attendance.hours_worked }} {% trans "hours" %}{% endif %}

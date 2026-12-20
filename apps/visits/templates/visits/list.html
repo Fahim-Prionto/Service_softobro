@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
-<div class="bar"><h2>{% trans "Visits" %}</h2><span>{% include "_export_btn.html" %} <a class="btn light" href="{% url 'visit_map' %}">{% trans "Map" %}</a> <a class="btn" href="{% url 'visit_start' %}">+ {% trans "Start visit" %}</a></span></div>
+<div class="bar"><h2>{% trans "Visits" %}</h2><span>{% include "_export_btn.html" %} <a class="btn light" href="{% url 'visit_map' %}">{% trans "Map" %}</a> {% if user.role != 'DIV_MANAGER' %}<a class="btn" href="{% url 'visit_start' %}">+ {% trans "Start visit" %}</a>{% endif %}</span></div>
 <form class="filters" method="get">
 <input name="q" value="{{ q }}" placeholder="{% trans 'Client name' %}"><input type="date" name="date" value="{{ date }}">
 <select name="status"><option value="">{% trans "Any" %}</option><option value="open" {% if status == "open" %}selected{% endif %}>{% trans "Open" %}</option><option value="done" {% if status == "done" %}selected{% endif %}>{% trans "Completed" %}</option></select>

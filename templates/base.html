@@ -36,7 +36,7 @@
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'deletion_requests' %}" data-nav="deletion-requests"><span class="nav-icon">⊗</span>{% trans "Deletion approvals" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'locked_accounts' %}"><span class="nav-icon">⊘</span>{% trans "Locked accounts" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'two_factor_settings' %}"><span class="nav-icon">◉</span>{% trans "Two-factor policy" %}</a>{% endif %}
-    {% if user.creatable_roles %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}
+    {% if user.creatable_roles and user.role != 'DIV_MANAGER' %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}
     <a href="{% url 'profile' %}" data-nav="profile"><span class="nav-icon">○</span>{% trans "My profile" %}</a>
   </nav>
   <div class="me">{{ user.display_name }}<small>{{ user.get_role_display }}</small>

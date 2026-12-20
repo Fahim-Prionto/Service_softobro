@@ -17,7 +17,8 @@ def visible_clients(user):
 
 
 def can_edit(user, client):
-    return client.owner_id == user.pk or user.can_manage(client.owner)
+    return user.role != user.Role.DIV_MANAGER and (
+        client.owner_id == user.pk or user.can_manage(client.owner))
 
 
 @login_required

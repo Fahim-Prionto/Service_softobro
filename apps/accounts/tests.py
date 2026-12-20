@@ -51,10 +51,8 @@ class HierarchyTests(TestCase):
         self.login("admin")
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)
         mgr = User.objects.get(role="DIV_MANAGER")
-        self.login(mgr.username)
         self.make("DIV_SALES", mgr, division=self.dhaka)
         ds = User.objects.get(role="DIV_SALES")
-        self.login(ds.username)
         self.make("UPAZILA_SALES", ds, upazila=self.kaliganj)
         self.make("DISTRICT_SALES", ds, district=self.gazipur)
         up = User.objects.get(role="UPAZILA_SALES")
@@ -81,7 +79,7 @@ class HierarchyTests(TestCase):
         self.make("DIV_SALES", mgr, division=self.dhaka)
         self.assertFalse(User.objects.filter(role="DIV_SALES").exists())
 
-    def test_manager_can_manage_multiple_divisions_and_create_sales_within_them(self):
+    def test_manager_can_view_multiple_divisions_but_cannot_create_sales_users(self):
         extra = Division.objects.create(name_en="Sylhet", name_bn="সিলেট", code="3")
         self.login("admin")
         form_response = self.client.get(reverse("user_create"))
@@ -105,6 +103,14 @@ class HierarchyTests(TestCase):
             {row["d"].division for row in map_response.context["coverage"]},
             {self.gazipur.division, self.narayanganj.division, chattogram_district.division},
         )
+        self.assertEqual(self.client.get(reverse("user_create")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("user_create"), {
+            "first_name": "Chattogram Sales", "phone": "01710000002",
+            "password": "pass12345", "role": "DIV_SALES", "reports_to": manager.pk,
+            "division": self.ctg.pk,
+        }).status_code, 403)
+
+        self.login("admin")
         valid = self.client.post(reverse("user_create"), {
             "first_name": "Chattogram Sales", "phone": "01710000002",
             "password": "pass12345", "role": "DIV_SALES", "reports_to": manager.pk,
@@ -126,15 +132,17 @@ class HierarchyTests(TestCase):
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)
         manager = User.objects.get(role="DIV_MANAGER")
         self.login(manager.username)
-        form_response = self.client.get(reverse("user_create"))
-        self.assertContains(form_response, 'id="assigned-upazila-choice"')
-        self.assertContains(form_response, "Add upazila")
+        self.assertEqual(self.client.get(reverse("user_create")).status_code, 403)
         division_choices = self.client.get(reverse("geo_upazilas"), {"division": self.dhaka.pk}).json()
         district_choices = self.client.get(reverse("geo_upazilas"), {"district": self.gazipur.pk}).json()
         self.assertSetEqual(
             {item["id"] for item in division_choices}, {self.kaliganj.pk, self.kapasia.pk, self.sonargaon.pk})
         self.assertSetEqual(
             {item["id"] for item in district_choices}, {self.kaliganj.pk, self.kapasia.pk})
+        self.login("admin")
+        form_response = self.client.get(reverse("user_create"))
+        self.assertContains(form_response, 'id="assigned-upazila-choice"')
+        self.assertContains(form_response, "Add upazila")
         response = self.client.post(reverse("user_create"), {
             "first_name": "Division Sales", "phone": "01710000002", "password": "pass12345",
             "role": "DIV_SALES", "reports_to": manager.pk, "division": self.dhaka.pk,
@@ -145,7 +153,6 @@ class HierarchyTests(TestCase):
         self.assertSetEqual(
             set(division_sales.assigned_upazilas.all()), {self.kaliganj, self.sonargaon})
 
-        self.login(division_sales.username)
         self.client.post(reverse("user_create"), {
             "first_name": "Invalid District Sales", "phone": "01710000003", "password": "pass12345",
             "role": "DISTRICT_SALES", "reports_to": division_sales.pk, "district": self.gazipur.pk,
@@ -169,12 +176,39 @@ class HierarchyTests(TestCase):
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)
         mgr = User.objects.get(role="DIV_MANAGER")
         self.login(mgr.username)
-        self.make("DIV_SALES", mgr, division=self.dhaka)
-        ds = User.objects.get(role="DIV_SALES")
-        self.login(ds.username)
-        self.make("UPAZILA_SALES", ds, upazila=self.kaliganj)
-        self.login(User.objects.get(role="UPAZILA_SALES").username)
-        self.assertEqual(self.client.get(reverse("user_create")).status_code, 403)
+        response = self.make("DIV_SALES", mgr, division=self.dhaka)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.filter(role="DIV_SALES").exists())
+
+    def test_divisional_manager_is_read_only_but_can_view_team_information(self):
+        manager = User.objects.create_user(
+            "readonly-manager", password="pass12345", phone="01710000012",
+            role=User.Role.DIV_MANAGER, reports_to=self.admin, division=self.dhaka)
+        target = User.objects.create_user(
+            "readonly-target", password="pass12345", phone="01710000013",
+            role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka)
+        self.login(manager.username)
+
+        for route_name in (
+            "user_create", "client_create", "sale_create", "visit_start",
+            "followup_create", "leave_request",
+        ):
+            url = reverse(route_name)
+            self.assertEqual(self.client.get(url).status_code, 403, route_name)
+            self.assertEqual(self.client.post(url, {}).status_code, 403, route_name)
+
+        response = self.client.get(reverse("user_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, target.display_name)
+        self.assertNotContains(response, reverse("user_edit", args=[target.pk]))
+        self.assertNotContains(response, "Add member")
+        self.assertEqual(self.client.get(reverse("user_edit", args=[target.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("user_edit", args=[target.pk]), {}).status_code, 403)
+        self.assertEqual(self.client.post(reverse("user_toggle", args=[target.pk]), {}).status_code, 403)
+        self.assertFalse(DeletionRequest.objects.exists())
+        target.refresh_from_db()
+        self.assertTrue(target.is_active)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
 
     def test_deactivated_user_cannot_login_and_scope_on_edit(self):
         self.login("admin")
@@ -188,11 +222,14 @@ class HierarchyTests(TestCase):
         manager = User.objects.create_user(
             "manager", password="pass12345", phone="01710000010",
             role=User.Role.DIV_MANAGER, reports_to=self.admin, division=self.dhaka)
+        requester = User.objects.create_user(
+            "requester", password="pass12345", phone="01710000014",
+            role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka)
         target = User.objects.create_user(
             "target", password="pass12345", phone="01710000011",
-            role=User.Role.DIV_SALES, reports_to=manager, division=self.dhaka)
+            role=User.Role.DISTRICT_SALES, reports_to=requester, division=self.dhaka)
 
-        self.client.force_login(manager)
+        self.login(requester.username)
         response = self.client.post(reverse("user_toggle", args=[target.pk]), {"reason": "Duplicate account"})
         self.assertEqual(response.status_code, 302)
         target.refresh_from_db()
@@ -252,7 +289,9 @@ class DivisionDashboardTests(TestCase):
 
         self.login(self.admin)
         response = self.client.get(reverse("dashboard"))
-        self.assertContains(response, "Division performance")
+        self.assertContains(response, "Division comparison")
+        self.assertContains(response, "Needs attention")
+        self.assertContains(response, "Salary and commission")
         self.assertEqual(len(response.context["division_rows"]), 2)
         dhaka = next(row for row in response.context["division_rows"] if row["division"] == self.dhaka)
         self.assertEqual(
@@ -300,6 +339,8 @@ class DivisionDashboardTests(TestCase):
         self.assertTemplateUsed(response, "accounts/district_sales_dashboard.html")
         self.assertContains(response, "District customer")
         self.assertContains(response, "Call today")
+        self.assertContains(response, "New client visit")
+        self.assertContains(response, "Add sale")
         self.assertEqual(response.context["achievement"], 75)
         self.assertEqual(response.context["salary_earned"], 11250)
         self.assertFalse(response.context["commission_eligible"])
@@ -376,7 +417,16 @@ class DivisionDashboardTests(TestCase):
         self.assertEqual(response.context["leader_rows"][0]["dso_count"], 1)
         self.assertEqual(response.context["leader_rows"][0]["achievement"], 80)
         self.assertEqual(response.context["below_threshold"][0]["user"], salesperson)
+        self.assertEqual(response.context["dso_rows"][0]["visits"], 1)
+        self.assertEqual(response.context["dso_rows"][0]["followups_overdue"], 1)
         self.assertContains(response, "Live attendance")
+        self.assertContains(response, "District sales officers")
+        self.assertContains(response, "Attendance today")
+
+        filtered = self.client.get(reverse("dashboard"), {
+            "leader": str(leader.pk), "below": "1",
+        })
+        self.assertEqual([row["user"] for row in filtered.context["dso_rows"]], [salesperson])
 
         salary_response = self.client.get(reverse("salary_overview"), {
             "ym": f"{self.today.year}-{self.today.month:02d}",

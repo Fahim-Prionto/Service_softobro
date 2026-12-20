@@ -207,7 +207,11 @@ def attendance_detail(request, pk):
     record = get_object_or_404(visible_attendance(request.user), pk=pk)
     record._attendance_config = AttendanceSettings.load()
     return render(request, "attendance/detail.html", {
-        "record": record, "can_correct": request.user.can_manage(record.user),
+        "record": record,
+        "can_correct": (
+            request.user.role != User.Role.DIV_MANAGER
+            and request.user.can_manage(record.user)
+        ),
     })
 
 
@@ -265,7 +269,11 @@ def leave_list(request):
         LeaveRequest.objects.select_related("user", "reviewed_by"), "user")
     return render(request, "attendance/leave_list.html", {
         "leaves": records.order_by("-created_at"),
-        "can_review": bool(request.user.creatable_roles()),
+        "can_view_team": bool(request.user.creatable_roles()),
+        "can_review": (
+            request.user.role != User.Role.DIV_MANAGER
+            and bool(request.user.creatable_roles())
+        ),
     })
 
 

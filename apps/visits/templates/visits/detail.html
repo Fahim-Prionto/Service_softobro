@@ -21,7 +21,7 @@
 {% if can_correct %}<p><a class="btn light" href="{% url 'visit_correct' v.pk %}">{% trans "Correct this visit" %}</a></p>{% endif %}
 <h3>{% trans "Photos" %}</h3>
 <div class="card">{% for p in photos %}<a href="{% url 'protected_media' p.image.name %}" target="_blank" rel="noopener"><img class="thumb" src="{% url 'protected_media' p.image.name %}" alt="{% trans 'Visit photo' %}"></a>{% empty %}<span class="muted">{% trans "No photos yet." %}</span>{% endfor %}</div>
-{% if mine and v.is_open %}
+{% if mine and v.is_open and user.role != 'DIV_MANAGER' %}
 <form method="post" action="{% url 'visit_photos' v.pk %}" enctype="multipart/form-data" class="card narrow" data-geo-form>{% csrf_token %}
 <div class="geo-box"><span data-geo-status>Getting your location...</span> <button type="button" class="btn light" data-geo-retry>Retry</button></div>
 <input type="hidden" name="photo_lat" data-geo="lat"><input type="hidden" name="photo_lng" data-geo="lng">

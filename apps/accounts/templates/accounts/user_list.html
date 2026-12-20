@@ -1,20 +1,21 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
-<div class="bar"><h2>{% trans "My team" %}</h2>{% if user.creatable_roles %}<a class="btn" href="{% url 'user_create' %}">+ {% trans "Add member" %}</a>{% endif %}</div>
+<div class="bar"><h2>{% trans "My team" %}</h2>{% if user.creatable_roles and user.role != 'DIV_MANAGER' %}<a class="btn" href="{% url 'user_create' %}">+ {% trans "Add member" %}</a>{% endif %}</div>
 <form class="filters" method="get">
 <input name="q" value="{{ q }}" placeholder="{% trans 'Name or phone' %}">
 <select name="role"><option value="">{% trans "All roles" %}</option>{% for v, l in roles %}<option value="{{ v }}" {% if v == role %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
 <select name="status"><option value="">{% trans "Any status" %}</option><option value="active" {% if status == "active" %}selected{% endif %}>{% trans "Active" %}</option><option value="inactive" {% if status == "inactive" %}selected{% endif %}>{% trans "Inactive" %}</option></select>
 <button class="btn">{% trans "Filter" %}</button></form>
 <div class="card scroll"><table class="grid">
-<tr><th>{% trans "Name" %}</th><th>{% trans "Role" %}</th><th>{% trans "Area" %}</th><th>{% trans "Reports to" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Status" %}</th><th></th></tr>
+<tr><th>{% trans "Name" %}</th><th>{% trans "Role" %}</th><th>{% trans "Area" %}</th><th>{% trans "Reports to" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Status" %}</th>{% if user.role != 'DIV_MANAGER' %}<th></th>{% endif %}</tr>
 {% for u in page %}<tr>
 <td>{{ u.display_name }}</td><td>{{ u.get_role_display }}</td><td>{{ u.area_display }}</td>
 <td>{{ u.reports_to.display_name|default:"-" }}</td><td>{{ u.phone }}</td>
 <td><span class="tag {% if u.is_active %}ok{% else %}off{% endif %}">{% if u.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</span></td>
-<td><a href="{% url 'user_edit' u.pk %}">Edit</a>
+{% if user.role != 'DIV_MANAGER' %}<td><a href="{% url 'user_edit' u.pk %}">Edit</a>
 <form method="post" action="{% url 'user_toggle' u.pk %}" class="inline">{% csrf_token %}
 {% if u.is_active and user.role != "SUPER_ADMIN" %}<input type="text" name="reason" maxlength="500" placeholder="{% trans 'Deletion reason' %}">{% endif %}
 <button class="link">{% if u.is_active %}{% if user.role == "SUPER_ADMIN" %}{% trans "Deactivate" %}{% else %}{% trans "Request deletion" %}{% endif %}{% else %}{% trans "Activate" %}{% endif %}</button></form></td>
+{% endif %}
 </tr>{% empty %}<tr><td colspan="7" class="muted">{% trans "No team members yet." %}</td></tr>{% endfor %}
 </table></div>
 <p class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}&role={{ role }}&status={{ status }}">Prev</a>{% endif %}

@@ -81,7 +81,10 @@ def report_detail(request, pk):
     me = request.user
     return render(request, "reports/detail.html", {
         "r": r, "visits": r.visits(), "mine": r.user_id == me.pk,
-        "can_review": r.status == S.SUBMITTED and r.user_id != me.pk and me.can_manage(r.user),
+        "can_review": (
+            me.role != "DIV_MANAGER"
+            and r.status == S.SUBMITTED and r.user_id != me.pk and me.can_manage(r.user)
+        ),
         "attendance": attendance_for_users([r.user_id], r.date)[r.user_id]})
 
 

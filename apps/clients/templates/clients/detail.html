@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
 <div class="bar"><h2>{{ c.name }} <span class="tag">{{ c.get_status_display }}</span></h2>
-<span><a class="btn" href="{% url 'visit_start' %}?client={{ c.pk }}">{% trans "Start visit" %}</a>
+<span>{% if user.role != 'DIV_MANAGER' %}<a class="btn" href="{% url 'visit_start' %}?client={{ c.pk }}">{% trans "Start visit" %}</a>
 <a class="btn light" href="{% url 'followup_create' %}?client={{ c.pk }}">{% trans "Add follow-up" %}</a>
-{% if editable %} <a class="btn light" href="{% url 'client_edit' c.pk %}">{% trans "Edit" %}</a>{% endif %}</span></div>
+{% if editable %} <a class="btn light" href="{% url 'client_edit' c.pk %}">{% trans "Edit" %}</a>{% endif %}{% endif %}</span></div>
 <div class="card"><table class="kv">
 <tr><th>{% trans "Type" %}</th><td>{{ c.get_client_type_display }}</td></tr>
 <tr><th>{% trans "Phone" %}</th><td>{{ c.phone|default:"-" }}</td></tr>

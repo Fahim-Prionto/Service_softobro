@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
-<div class="bar"><h2>{% trans "Follow-ups" %}</h2><a class="btn" href="{% url 'followup_create' %}">+ {% trans "Schedule" %}</a></div>
+<div class="bar"><h2>{% trans "Follow-ups" %}</h2>{% if user.role != 'DIV_MANAGER' %}<a class="btn" href="{% url 'followup_create' %}">+ {% trans "Schedule" %}</a>{% endif %}</div>
 {% if has_team %}<p class="tabs"><a class="{% if scope == 'mine' %}on{% endif %}" href="?scope=mine">{% trans "Mine" %}</a>
 <a class="{% if scope == 'team' %}on{% endif %}" href="?scope=team">{% trans "My team" %}</a></p>{% endif %}
 <p class="tabs">
@@ -13,7 +13,7 @@
 <td><a href="{% url 'client_detail' f.client.pk %}">{{ f.client.name }}</a></td>
 <td>{{ f.assigned_to.display_name }}</td><td>{{ f.assigned_by.display_name }}</td>
 <td>{{ f.note|default:"-" }}{% if f.result_note %}<br><small>{% trans "Result" %}: {{ f.result_note }}</small>{% endif %}</td>
-<td>{% if f.status == 'PENDING' %}
+<td>{% if f.status == 'PENDING' and user.role != 'DIV_MANAGER' %}
 <a href="{% url 'visit_start' %}?client={{ f.client.pk }}">{% trans "Visit" %}</a>
 <form method="post" action="{% url 'followup_done' f.pk %}" class="inline">{% csrf_token %}<input name="result_note" placeholder="{% trans 'Result (optional)' %}" class="mini"><button class="link">{% trans "Done" %}</button></form>
 <form method="post" action="{% url 'followup_cancel' f.pk %}" class="inline">{% csrf_token %}<button class="link">{% trans "Cancel" %}</button></form>{% endif %}</td>

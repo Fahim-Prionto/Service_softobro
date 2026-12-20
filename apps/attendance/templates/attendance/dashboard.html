@@ -18,8 +18,8 @@
   </div>
   <div class="attendance-status-action">
   {% if record %}
-    {% if record.check_out_at %}<span class="tag ok">{% trans "Checked out" %}</span>{% else %}<a class="btn attendance-action" href="{% url 'attendance_check_out' record.pk %}">{% trans "Check out" %} →</a>{% endif %}
-  {% else %}<a class="btn attendance-action" href="{% url 'attendance_check_in' %}">{% trans "Check in" %} →</a>{% endif %}
+    {% if record.check_out_at %}<span class="tag ok">{% trans "Checked out" %}</span>{% elif user.role != 'DIV_MANAGER' %}<a class="btn attendance-action" href="{% url 'attendance_check_out' record.pk %}">{% trans "Check out" %} →</a>{% endif %}
+  {% elif user.role != 'DIV_MANAGER' %}<a class="btn attendance-action" href="{% url 'attendance_check_in' %}">{% trans "Check in" %} →</a>{% endif %}
   </div>
   <p class="attendance-location-note">⌖ {% trans "Location is verified when attendance is recorded." %}</p>
 </div>
@@ -34,7 +34,7 @@
 {% endif %}
 <div class="attendance-actions">
   <a class="action-link" href="{% url 'attendance_list' %}"><span>▤</span><div><b>{% trans "Attendance records" %}</b><small>{% trans "View daily history" %}</small></div><em>→</em></a>
-  <a class="action-link" href="{% url 'leave_list' %}"><span>≡</span><div><b>{% trans "Leave requests" %}</b><small>{% trans "Review or submit leave" %}</small></div><em>→</em></a>
+  <a class="action-link" href="{% url 'leave_list' %}"><span>≡</span><div><b>{% trans "Leave requests" %}</b><small>{% if user.role == 'DIV_MANAGER' %}{% trans "View leave requests" %}{% else %}{% trans "Review or submit leave" %}{% endif %}</small></div><em>→</em></a>
 </div>
 <form method="get" action="{% url 'attendance_monthly_export' %}" class="filters">
   <input type="month" name="ym" value="{{ today|date:'Y-m' }}">

@@ -374,7 +374,15 @@ def dashboard(request):
         status: sum(1 for item in team_attendance.values() if item["status"] == status)
         for status in ("Present", "Late", "Absent", "Leave")
     }
+    summary = work_summary(me, today)
+    minimum_achievement = CommissionSettings.load().minimum_achievement_pct
+    has_low_division = any(
+        row["achievement"] is not None
+        and row["achievement"] < minimum_achievement
+        for row in division_rows
+    )
     return render(request, "accounts/dashboard.html", {
+        "today": today,
         "counts": counts, "total": team.count(),
         "my_visits_today": Visit.objects.filter(user=me, check_in_at__date=today).count(),
         "team_visits_today": visits.filter(check_in_at__date=today).count(),
@@ -384,8 +392,14 @@ def dashboard(request):
         "team_attendance": team_attendance_counts,
         "division_rows": division_rows, "division_ym": ym, "performance_ym": ym,
         "performance": performance, "employee_rows": employee_rows, "district_rows": district_rows,
+        "minimum_achievement": minimum_achievement,
+        "commission_settings": CommissionSettings.load(),
+        "has_attention": bool(
+            summary["fu_overdue"] or summary["sales_pending"] or summary["to_review"]
+            or team_attendance_counts["Absent"] or has_low_division
+        ),
         **filters,
-        **work_summary(me, today)})
+        **summary})
 
 
 def _district_sales_dashboard(request, me, today, year, month, ym):
@@ -488,6 +502,7 @@ def _division_manager_dashboard(request, manager, today, year, month, ym):
             ),
             "sales": sales,
             "target": target,
+            "visits": actuals[member.pk]["VISITS"],
             "achievement": achievement,
             "progress": min(max(achievement, Decimal("0")), Decimal("100")) if achievement is not None else 0,
             "dso_count": direct_dso_counts.get(member.pk, 0),
@@ -497,25 +512,67 @@ def _division_manager_dashboard(request, manager, today, year, month, ym):
     leader_rows.sort(key=lambda row: (
         row["achievement"] is not None, row["achievement"] or Decimal("0")
     ), reverse=True)
-    dso_rows = [progress_row(employee) for employee in district_salespeople]
+    all_dso_rows = [progress_row(employee) for employee in district_salespeople]
     below_threshold = [
-        row for row in dso_rows
+        row for row in all_dso_rows
         if row["achievement"] is not None and row["achievement"] < cfg.minimum_achievement_pct
     ]
     below_threshold.sort(key=lambda row: row["achievement"])
-
+    dso_rows = list(all_dso_rows)
+    selected_leader_id = request.GET.get("leader", "")
+    if selected_leader_id.isdigit() and any(
+            str(leader.pk) == selected_leader_id for leader in leaders):
+        dso_rows = [row for row in dso_rows if str(row["user"].reports_to_id) == selected_leader_id]
+    else:
+        selected_leader_id = ""
+    sort_by = request.GET.get("sort", "achievement")
+    if sort_by == "name":
+        dso_rows.sort(key=lambda row: row["user"].display_name.lower())
+    elif sort_by == "achievement_desc":
+        dso_rows.sort(key=lambda row: (
+            row["achievement"] is None, -(row["achievement"] or Decimal("0"))))
+    else:
+        sort_by = "achievement"
+        dso_rows.sort(key=lambda row: (
+            row["achievement"] is None, row["achievement"] or Decimal("0")))
+    below_only = request.GET.get("below") == "1"
+    if below_only:
+        dso_rows = [
+            row for row in dso_rows
+            if row["achievement"] is not None
+            and row["achievement"] < cfg.minimum_achievement_pct
+        ]
     team_attendance = attendance_for_users(team_ids, today)
     checked_in = sum(item["status"] in ("Present", "Late") for item in team_attendance.values())
     warning_threshold = max(cfg.minimum_achievement_pct - Decimal("10"), Decimal("0"))
     pending_followups = FollowUp.objects.filter(
         assigned_to_id__in=member_ids, status=FollowUp.Status.PENDING,
     )
+    overdue_by_user = dict(
+        pending_followups.filter(due_date__lt=today)
+        .values("assigned_to_id").annotate(total=Count("pk"))
+        .values_list("assigned_to_id", "total")
+    )
+    done_by_user = dict(FollowUp.objects.filter(
+        assigned_to_id__in=team_ids, status=FollowUp.Status.DONE,
+        completed_at__date__gte=start, completed_at__date__lt=end,
+    ).values("assigned_to_id").annotate(total=Count("pk")).values_list("assigned_to_id", "total"))
+    attendance_counts = {
+        status: sum(1 for item in team_attendance.values() if item["status"] == status)
+        for status in ("Present", "Late", "Absent", "Leave")
+    }
+    for row in dso_rows:
+        employee_id = row["user"].pk
+        row["attendance"] = team_attendance.get(employee_id, {}).get("status", "Absent")
+        row["followups_overdue"] = overdue_by_user.get(employee_id, 0)
+        row["followups_done"] = done_by_user.get(employee_id, 0)
     return render(request, "accounts/division_manager_dashboard.html", {
         "manager": manager,
         "ym": ym,
         "month_date": date(year, month, 1),
         "team_count": len(team_ids),
         "checked_in": checked_in,
+        "attendance_counts": attendance_counts,
         "sales": total_sales,
         "target": manager_target,
         "achievement": manager_payroll["achievement"],
@@ -531,6 +588,14 @@ def _division_manager_dashboard(request, manager, today, year, month, ym):
         "warning_threshold": warning_threshold,
         "visit_count": sum(actuals[member_id]["VISITS"] for member_id in member_ids),
         "leader_rows": leader_rows,
+        "leaders": leaders,
+        "dso_rows": dso_rows,
+        "selected_leader_id": selected_leader_id,
+        "sort_by": sort_by,
+        "below_only": below_only,
+        "attendance_by_user": team_attendance,
+        "overdue_by_user": overdue_by_user,
+        "done_by_user": done_by_user,
         "below_threshold": below_threshold,
         "below_threshold_count": len(below_threshold),
         "followups_overdue": pending_followups.filter(due_date__lt=today).count(),

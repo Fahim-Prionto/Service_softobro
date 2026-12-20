@@ -1,6 +1,45 @@
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.utils import translation
+
+
+class DivisionManagerReadOnlyMiddleware:
+    allowed_write_views = {
+        "logout",
+        "profile",
+        "language_switch",
+        "password_change",
+        "two_factor_setup",
+        "two_factor_verify",
+        "two_factor_disable",
+        "notifications:mark_read",
+        "notifications:mark_all_read",
+    }
+    form_views = {
+        "client_create", "client_edit", "followup_create", "visit_start", "visit_correct",
+        "attendance_check_in", "attendance_check_out", "attendance_correct", "leave_request",
+        "report_edit", "sale_create", "targets_set", "user_create", "user_edit",
+    }
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        if (not request.user.is_authenticated
+                or request.user.role != request.user.Role.DIV_MANAGER):
+            return None
+
+        view_name = request.resolver_match.view_name
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            if view_name not in self.allowed_write_views:
+                raise PermissionDenied
+        elif request.method == "GET" and view_name in self.form_views:
+            raise PermissionDenied
+        return None
 
 
 class MustChangePasswordMiddleware:

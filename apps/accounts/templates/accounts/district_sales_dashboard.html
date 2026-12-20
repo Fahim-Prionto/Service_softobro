@@ -7,7 +7,11 @@
     {% endif %}
     <div class="district-profile-name"><b>{{ user.display_name }}</b><small>{{ user.get_role_display }} · {{ user.area_display }}</small></div>
     {% if today_attendance.record %}
-      <span class="district-checkin">{% trans "Checked in" %} {{ today_attendance.record.check_in_at|date:"H:i" }}</span>
+      {% if today_attendance.record.is_open %}
+        <a class="district-checkin district-checkin-link" href="{% url 'attendance_check_out' today_attendance.record.pk %}">{% trans "Check out" %} · {{ today_attendance.record.check_in_at|date:"H:i" }}</a>
+      {% else %}
+        <span class="district-checkin">{% trans "Checked out" %}</span>
+      {% endif %}
     {% else %}
       <a class="district-checkin district-checkin-link" href="{% url 'attendance_check_in' %}">{% trans "Check in" %}</a>
     {% endif %}
@@ -35,6 +39,11 @@
     {% endif %}
   </section>
 
+  <div class="district-actions">
+    <a class="btn" href="{% url 'visit_start' %}">＋ {% trans "New client visit" %}</a>
+    <a class="btn light" href="{% url 'sale_create' %}">＋ {% trans "Add sale" %}</a>
+  </div>
+
   <section class="district-section" id="visits">
     <div class="district-section-heading"><h2>{% trans "Client visits" %}</h2><a href="{% url 'visit_list' %}">{% trans "View all" %}</a></div>
     <div class="district-stats district-stats-two">
@@ -51,7 +60,6 @@
         <p class="district-empty">{% trans "No visits recorded this month yet." %}</p>
       {% endfor %}
     </div>
-    <a class="district-primary-action" href="{% url 'visit_start' %}">＋ {% trans "New client visit" %}</a>
     <p class="district-new-client-count">{% trans "New clients" %}: {{ new_clients_today }} {% trans "today" %} · {{ new_clients_month }} {% trans "this month" %}</p>
   </section>
 

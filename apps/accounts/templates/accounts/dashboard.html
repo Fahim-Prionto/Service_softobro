@@ -1,4 +1,119 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
+{% if user.role == 'SUPER_ADMIN' %}
+<div class="central-dashboard" id="home">
+  <header class="central-header">
+    <div><p class="central-eyebrow">{% trans "Central management" %}</p><h2>{% trans "Central dashboard" %}</h2><p>{{ today|date:"D, d M Y" }} · {{ performance_ym }}</p></div>
+    <a class="central-notification" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}">♢</a>
+  </header>
+  <form class="central-filters" method="get">
+    <label>{% trans "Month" %}<input type="month" name="ym" value="{{ performance_ym }}"></label>
+    <label>{% trans "Division" %}
+      <select name="division"><option value="">{% trans "All divisions" %}</option>{% for option in division_options %}<option value="{{ option.pk }}" {% if selected_division.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+    </label>
+    <label>{% trans "District" %}
+      <select name="district"><option value="">{% trans "All districts" %}</option>{% for option in district_options %}<option value="{{ option.pk }}" {% if selected_district.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+    </label>
+    <label>{% trans "Upazila" %}
+      <select name="upazila"><option value="">{% trans "All upazilas" %}</option>{% for option in upazila_options %}<option value="{{ option.pk }}" {% if selected_upazila.pk == option.pk %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+    </label>
+    <label>{% trans "Role" %}
+      <select name="role"><option value="">{% trans "All roles" %}</option>{% for value, label in roles %}<option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label>{% trans "Employee" %}
+      <select name="employee"><option value="">{% trans "All employees" %}</option>{% for option in employee_options %}<option value="{{ option.pk }}" {% if selected_employee.pk == option.pk %}selected{% endif %}>{{ option.display_name }}</option>{% endfor %}</select>
+    </label>
+    <button class="btn">{% trans "Apply filters" %}</button>
+  </form>
+
+  <section class="central-card" aria-label="{% trans 'Company summary' %}">
+    <div class="central-kpis">
+      <div class="central-kpi"><small>{% trans "Sales this month" %}</small><b>৳ {{ performance.sales|floatformat:"-2" }}</b></div>
+      <div class="central-kpi"><small>{% trans "Target achieved" %}</small><b>{% if performance.achievement != None %}{{ performance.achievement }}%{% else %}—{% endif %}</b></div>
+      <div class="central-kpi"><small>{% trans "On time today" %}</small><b>{{ team_attendance.Present }} / {{ total }}</b></div>
+      <div class="central-kpi"><small>{% trans "Visits today" %}</small><b>{{ team_visits_today }}</b></div>
+    </div>
+  </section>
+
+  <section class="central-card" id="divisions">
+    <div class="central-card-heading"><h3>{% trans "Division comparison" %}</h3><span>{% trans "Tap a division for details" %}</span></div>
+    {% for row in division_rows %}
+      <details class="central-division">
+        <summary><span><b>{{ row.division }}</b><small>{{ row.members }} {% trans "active members" %}</small></span>
+          <strong>{% if row.achievement != None %}{{ row.achievement }}%{% else %}—{% endif %}</strong>
+          <span class="central-track"><i class="{% if row.achievement != None and row.achievement < minimum_achievement %}is-low{% endif %}" style="width:{{ row.progress }}%"></i><b style="left:{{ minimum_achievement }}%"></b></span>
+        </summary>
+        <div class="central-division-details">
+          <div><small>{% trans "Sales / target" %}</small><b>{{ row.sales|floatformat:"-2" }} / {{ row.target|floatformat:"-2" }}</b></div>
+          <div><small>{% trans "Completed visits" %}</small><b>{{ row.visits }}</b></div>
+          <div><small>{% trans "Completed follow-ups" %}</small><b>{{ row.followups }}</b></div>
+          <div><small>{% trans "New clients" %}</small><b>{{ row.new_clients }}</b></div>
+          <div><small>{% trans "Reports submitted" %}</small><b>{{ row.reports }}</b></div>
+          <div><small>{% trans "Approved deals" %}</small><b>{{ row.deals }}</b></div>
+        </div>
+      </details>
+    {% empty %}
+      <p class="central-empty">{% trans "No divisions have been configured." %}</p>
+    {% endfor %}
+    <p class="central-note">{% trans "The marker shows the target threshold." %} {{ minimum_achievement|floatformat:"-2" }}%</p>
+  </section>
+
+  <section class="central-card" id="attention">
+    <div class="central-card-heading"><h3>{% trans "Needs attention" %}</h3></div>
+    {% if fu_overdue %}
+      <div class="central-alert"><i class="is-red"></i><span><b>{{ fu_overdue }}</b> {% trans "overdue follow-ups" %} · <a href="{% url 'followup_list' %}?scope=team&tab=due">{% trans "View" %}</a></span></div>
+    {% endif %}
+    {% if sales_pending %}
+      <div class="central-alert"><i class="is-amber"></i><span><b>{{ sales_pending }}</b> {% trans "sales waiting for approval" %} · <a href="{% url 'sale_list' %}?scope=team&status=PENDING">{% trans "Review sales" %}</a></span></div>
+    {% endif %}
+    {% if to_review %}
+      <div class="central-alert"><i class="is-amber"></i><span><b>{{ to_review }}</b> {% trans "reports waiting for review" %} · <a href="{% url 'report_team' %}">{% trans "Review reports" %}</a></span></div>
+    {% endif %}
+    {% if team_attendance.Absent %}
+      <div class="central-alert"><i class="is-red"></i><span><b>{{ team_attendance.Absent }}</b> {% trans "team members absent today" %} · <a href="{% url 'attendance_dashboard' %}">{% trans "Attendance" %}</a></span></div>
+    {% endif %}
+    {% for row in division_rows %}
+      {% if row.achievement != None and row.achievement < minimum_achievement %}
+        <div class="central-alert"><i class="is-red"></i><span><b>{{ row.division }}</b> {% trans "is below target at" %} {{ row.achievement }}%.</span></div>
+      {% endif %}
+    {% endfor %}
+    {% if not has_attention %}<p class="central-empty">{% trans "No urgent items for this selection." %}</p>{% endif %}
+  </section>
+
+  <section class="central-card" id="salary">
+    <div class="central-card-heading"><h3>{% trans "Salary and commission" %}</h3><a href="{% url 'salary_overview' %}?ym={{ performance_ym }}">{% trans "Open salary report" %} →</a></div>
+    <div class="central-kpis central-kpis-two">
+      <div class="central-kpi"><small>{% trans "Recorded commission" %}</small><b>৳ {{ performance.commission|floatformat:"-2" }}</b></div>
+      <div class="central-kpi"><small>{% trans "Unpaid commission" %}</small><b>৳ {{ performance.commission_unpaid|floatformat:"-2" }}</b></div>
+    </div>
+    <p class="central-note">{% trans "Salary totals and employee estimates are available in the salary report." %}</p>
+    <div class="central-rules">
+      <div><small>{% trans "Full salary threshold" %}</small><b>{{ minimum_achievement|floatformat:"-2" }}%</b></div>
+      <div><small>{% trans "Sales commission" %}</small><b>{{ commission_settings.sales_commission_pct|floatformat:"-2" }}%</b></div>
+      <div><small>{% trans "Divisional manager commission" %}</small><b>{{ commission_settings.div_manager_commission_pct|floatformat:"-2" }}%</b></div>
+    </div>
+    <a class="btn light central-rules-link" href="{% url 'commission_settings' %}">{% trans "Salary and commission rules" %}</a>
+  </section>
+
+  {% if employee_rows %}
+  <section class="central-card">
+    <div class="central-card-heading"><h3>{% trans "Employee performance" %}</h3><span>{{ performance_ym }}</span></div>
+    <div class="scroll"><table class="grid">
+      <thead><tr><th>{% trans "Employee" %}</th><th>{% trans "Role" %}</th><th>{% trans "Sales / target" %}</th><th>{% trans "Achievement" %}</th><th>{% trans "Visits" %}</th><th>{% trans "Follow-ups" %}</th></tr></thead>
+      <tbody>{% for row in employee_rows %}
+        <tr><td>{{ row.user.display_name }}</td><td>{{ row.user.get_role_display }}</td>
+          <td>{{ row.sales|floatformat:"-2" }} / {{ row.target|floatformat:"-2" }}</td>
+          <td>{% if row.achievement != None %}{{ row.achievement }}%{% else %}—{% endif %}</td>
+          <td>{{ row.visits }}</td><td>{{ row.followups }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="muted">{% trans "No employees match these filters." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+  <nav class="central-bottom-nav" aria-label="{% trans 'Dashboard navigation' %}">
+    <a href="#home"><span>⌂</span>{% trans "Home" %}</a><a href="#divisions"><span>▦</span>{% trans "Divisions" %}</a>
+    <a href="#attention"><span>!</span>{% trans "Attention" %}</a><a href="#salary"><span>৳</span>{% trans "Salary" %}</a>
+  </nav>
+</div>
+{% else %}
 <h2 class="page-title">{% trans "Welcome" %}, {{ user.display_name }}</h2>
 <p class="page-subtitle">{{ user.get_role_display }} · {{ user.area_display }}</p>
 <div class="quick-actions">
@@ -142,4 +257,5 @@
 </details>
 {% endif %}
 <p class="muted">{% trans "Daily reports, follow-up reminders, targets and commission" %}</p>
+{% endif %}
 {% endblock %}

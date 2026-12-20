@@ -114,7 +114,10 @@ def visit_detail(request, pk):
     mine = v.user_id == request.user.pk
     return render(request, "visits/detail.html", {
         "v": v, "mine": mine, "photos": v.photos.all(),
-        "can_correct": not v.is_open and not mine and request.user.can_manage(v.user),
+        "can_correct": (
+            request.user.role != "DIV_MANAGER"
+            and not v.is_open and not mine and request.user.can_manage(v.user)
+        ),
         "checkout_form": VisitCheckoutForm(instance=v) if mine and v.is_open else None})
 
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load i18n %}{% block content %}
-<div class="bar"><h2>{% trans "Sales" %}</h2><span>{% include "_export_btn.html" %} <a class="btn" href="{% url 'sale_create' %}">+ {% trans "Record sale" %}</a></span></div>
+<div class="bar"><h2>{% trans "Sales" %}</h2><span>{% include "_export_btn.html" %} {% if user.role != 'DIV_MANAGER' %}<a class="btn" href="{% url 'sale_create' %}">+ {% trans "Record sale" %}</a>{% endif %}</span></div>
 {% if has_team %}<p class="tabs"><a class="{% if scope == 'mine' %}on{% endif %}" href="?scope=mine">{% trans "Mine" %}</a><a class="{% if scope == 'team' %}on{% endif %}" href="?scope=team">{% trans "My team" %}</a></p>{% endif %}
 <form class="filters" method="get"><input type="hidden" name="scope" value="{{ scope }}">
 <input type="month" name="ym" value="{{ ym }}">
@@ -11,10 +11,10 @@
 {% for s in page %}<tr><td>{{ s.sold_on|date:"d M Y" }}</td><td><a href="{% url 'client_detail' s.client.pk %}">{{ s.client.name }}</a></td><td>{{ s.user.display_name }}</td>
 <td>{{ s.amount|floatformat:2 }}</td><td>{{ s.collected_amount|floatformat:2 }}</td>
 <td><span class="tag {% if s.status == 'APPROVED' %}ok{% elif s.status == 'REJECTED' %}off{% else %}warn{% endif %}">{{ s.get_status_display }}</span>{% if s.reject_reason %}<br><small>{{ s.reject_reason }}</small>{% endif %}</td>
-<td>{% if s.can_review and s.status == 'PENDING' %}
+<td>{% if user.role != 'DIV_MANAGER' and s.can_review and s.status == 'PENDING' %}
 <form method="post" action="{% url 'sale_approve' s.pk %}" class="inline">{% csrf_token %}<button class="link">{% trans "Approve" %}</button></form>
 <form method="post" action="{% url 'sale_reject' s.pk %}" class="inline">{% csrf_token %}<input name="reason" placeholder="{% trans 'Reason' %}" class="mini"><button class="link">{% trans "Reject" %}</button></form>
-{% elif s.can_review and s.status == 'APPROVED' %}
+{% elif user.role != 'DIV_MANAGER' and s.can_review and s.status == 'APPROVED' %}
 <form method="post" action="{% url 'sale_collect' s.pk %}" class="inline">{% csrf_token %}<input name="collected_amount" value="{{ s.collected_amount }}" class="mini"><button class="link">{% trans "Update collected" %}</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="7" class="muted">{% trans "No sales found." %}</td></tr>{% endfor %}</table></div>
 <p class="pager">{% if page.has_previous %}<a href="?scope={{ scope }}&status={{ status }}&ym={{ ym }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %} {% blocktrans with current=page.number total=page.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
