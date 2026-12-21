@@ -15,7 +15,9 @@
 <form method="post">{% csrf_token %}{% include "accounts/_form.html" %}
 <button class="btn">{% trans "Save preferences" %}</button></form>
 <h3>{% trans "Two-factor login" %}</h3>
-{% if u.two_factor_enabled %}
+{% if not two_factor_system_enabled %}
+<p>{% trans "Two-factor authentication is disabled by the administrator." %}</p>
+{% elif u.two_factor_enabled %}
 <p>{% trans "Authenticator enabled" %}</p>
 {% if not u.requires_two_factor %}<form method="post" action="{% url 'two_factor_disable' %}">{% csrf_token %}<button class="btn light">{% trans "Disable two-factor login" %}</button></form>{% endif %}
 {% else %}<p><a class="btn light" href="{% url 'two_factor_setup' %}">{% trans "Set up authenticator" %}</a></p>{% endif %}

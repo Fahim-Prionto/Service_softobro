@@ -127,6 +127,31 @@ class TwoFactorTests(TestCase):
             User.Role.SUPER_ADMIN, User.Role.DIV_MANAGER,
         ])
 
+    def test_super_admin_can_toggle_two_factor_system(self):
+        self.client.force_login(self.admin)
+        url = reverse("two_factor_settings")
+
+        response = self.client.post(url, {"action": "toggle"})
+        self.assertRedirects(response, url)
+        config = TwoFactorSettings.load()
+        self.assertFalse(config.enabled)
+        self.assertEqual(config.updated_by, self.admin)
+
+        self.client.post(reverse("logout"))
+        response = self.login_admin_password()
+        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+
+        self.client.force_login(self.admin)
+        self.client.post(url, {"action": "toggle"})
+        config.refresh_from_db()
+        self.assertTrue(config.enabled)
+        self.client.post(reverse("logout"))
+        response = self.login_admin_password()
+        self.assertRedirects(response, reverse("two_factor_setup"), fetch_redirect_response=False)
+
+        self.assertEqual(
+            AuditLog.objects.filter(action="TWO_FACTOR_SYSTEM_TOGGLED").count(), 2)
+
     def test_failed_totp_audits_without_storing_code_and_uses_login_lockout(self):
         self.finish_admin_setup()
         self.client.post(reverse("logout"))

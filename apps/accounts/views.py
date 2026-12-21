@@ -45,7 +45,7 @@ from .models import (
 )
 from .two_factor import (
     consume_recovery_code, hash_recovery_codes, new_recovery_codes, new_secret,
-    verify_code,
+    two_factor_system_enabled, verify_code,
 )
 
 
@@ -620,7 +620,11 @@ def profile(request):
             language=language, sms_enabled=request.user.sms_enabled)
         messages.success(request, _("Preferences saved."))
         return redirect("profile")
-    return render(request, "accounts/profile.html", {"u": request.user, "form": form})
+    return render(request, "accounts/profile.html", {
+        "u": request.user,
+        "form": form,
+        "two_factor_system_enabled": two_factor_system_enabled(),
+    })
 
 
 @require_POST
@@ -854,7 +858,8 @@ class ProtectedLoginView(LoginView):
     def form_valid(self, form):
         response = super().form_valid(form)
         user = form.get_user()
-        if not user.must_change_password and (user.requires_two_factor or user.two_factor_enabled):
+        if (not user.must_change_password and two_factor_system_enabled()
+                and (user.requires_two_factor or user.two_factor_enabled)):
             self.request.session["two_factor_verified"] = False
             destination = self.get_success_url()
             if url_has_allowed_host_and_scheme(destination, allowed_hosts={self.request.get_host()}):
@@ -866,6 +871,8 @@ class ProtectedLoginView(LoginView):
 @login_required
 def two_factor_setup(request):
     user = request.user
+    if not two_factor_system_enabled():
+        return redirect("dashboard")
     if user.two_factor_enabled:
         return redirect("dashboard")
     if not user.totp_secret:
@@ -892,7 +899,8 @@ def two_factor_setup(request):
 
 @login_required
 def two_factor_qr(request):
-    if not request.user.totp_secret or request.user.two_factor_enabled:
+    if (not two_factor_system_enabled() or not request.user.totp_secret
+            or request.user.two_factor_enabled):
         raise Http404
     import qrcode
     from qrcode.image.svg import SvgPathImage
@@ -910,6 +918,8 @@ def two_factor_qr(request):
 @login_required
 def two_factor_verify(request):
     user = request.user
+    if not two_factor_system_enabled():
+        return redirect("dashboard")
     if not user.two_factor_enabled:
         return redirect("two_factor_setup" if user.requires_two_factor else "dashboard")
     form = TwoFactorCodeForm(request.POST or None)
@@ -967,6 +977,18 @@ def two_factor_settings(request):
         raise PermissionDenied
     config = TwoFactorSettings.load()
     action = request.POST.get("action") if request.method == "POST" else None
+    if action == "toggle":
+        config.enabled = not config.enabled
+        config.updated_by = request.user
+        config.save()
+        state = _("enabled") if config.enabled else _("disabled")
+        log(request, "TWO_FACTOR_SYSTEM_TOGGLED", config,
+            f"Two-factor authentication {state}", enabled=config.enabled)
+        messages.success(
+            request,
+            _("Two-factor authentication is now %(state)s.") % {"state": state},
+        )
+        return redirect("two_factor_settings")
     editing = action in {"edit", "save"}
     form_data = request.POST if action == "save" else None
     form = TwoFactorPolicyForm(form_data, instance=config)

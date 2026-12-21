@@ -6,8 +6,16 @@ from django.contrib.auth.hashers import check_password, make_password
 from .models import TwoFactorSettings
 
 
+def two_factor_system_enabled():
+    enabled = TwoFactorSettings.objects.filter(pk=1).values_list("enabled", flat=True).first()
+    return enabled is not False
+
+
 def required_roles():
-    roles = TwoFactorSettings.objects.filter(pk=1).values_list("required_roles", flat=True).first()
+    settings = TwoFactorSettings.objects.filter(pk=1).values("enabled", "required_roles").first()
+    if settings and not settings["enabled"]:
+        return ()
+    roles = settings["required_roles"] if settings else None
     return tuple(roles or ("SUPER_ADMIN",))
 
 

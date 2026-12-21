@@ -150,8 +150,6 @@ class User(AbstractUser):
 
     @property
     def requires_two_factor(self):
-        if self.role == self.Role.SUPER_ADMIN:
-            return True
         from .two_factor import required_roles
 
         return self.role in required_roles()
@@ -236,6 +234,7 @@ class LoginLockout(models.Model):
 
 
 class TwoFactorSettings(models.Model):
+    enabled = models.BooleanField(default=True)
     required_roles = models.JSONField(default=default_required_2fa_roles)
     updated_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     updated_at = models.DateTimeField(auto_now=True)

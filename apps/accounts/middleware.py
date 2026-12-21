@@ -3,6 +3,8 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.utils import translation
 
+from .two_factor import two_factor_system_enabled
+
 
 class DivisionManagerReadOnlyMiddleware:
     allowed_write_views = {
@@ -84,6 +86,7 @@ class TwoFactorMiddleware:
         user = request.user
         static_prefix = "/" + settings.STATIC_URL.lstrip("/")
         if (user.is_authenticated and not user.must_change_password
+                and two_factor_system_enabled()
                 and (user.requires_two_factor or user.two_factor_enabled)
                 and not request.session.get("two_factor_verified")
                 and request.path not in self.allowed_paths

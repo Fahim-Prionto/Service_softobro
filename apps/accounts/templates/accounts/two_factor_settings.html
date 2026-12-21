@@ -1,6 +1,15 @@
 {% extends "base.html" %}{% load i18n %}
 {% block content %}
 <h2>{% trans "Two-factor policy" %}</h2>
+<section class="card narrow">
+  <h3>{% trans "Two-factor authentication system" %}</h3>
+  <p>{% trans "Status" %}: {% if form.instance.enabled %}{% trans "On" %}{% else %}{% trans "Off" %}{% endif %}</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn {% if form.instance.enabled %}light{% endif %}" type="submit" name="action" value="toggle">
+      {% if form.instance.enabled %}{% trans "Turn off authentication" %}{% else %}{% trans "Turn on authentication" %}{% endif %}
+    </button>
+  </form>
+</section>
 <form method="post" class="card narrow">{% csrf_token %}{% include "accounts/_form.html" %}
   {% if editing %}
   <button class="btn" type="submit" name="action" value="save">{% trans "Save policy" %}</button>
