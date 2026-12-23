@@ -1,6 +1,7 @@
 # Service Management System
 
 Login, role hierarchy, geo data, user management, clients, GPS visits and attendance, follow-ups, leave, daily reports, sales, targets, commission, exports, map, notifications, Bangla language support, two-factor login, and audit log.
+It also includes a separate Digital Marketing lead CRM with a Facebook/WhatsApp pipeline, marketer assignments, follow-up reminders, and activity history.
 
 ## Run (PostgreSQL)
 ```
@@ -17,6 +18,8 @@ Without DB_NAME the project uses SQLite (for quick local tests). Run tests: `pyt
 
 ## Rules built in
 - Super Admin creates any role; Divisional Manager creates Divisional Sales; Divisional Sales creates District and Upazila Sales.
+- Super Admin can add Digital Marketers from My Team. Their accounts are restricted to the Lead CRM and essential account/security pages; Super Admin can review the full team workload and follow-up queue in Lead CRM.
+- Lead CRM keeps marketing leads separate from service clients. Marketers see their assigned work; Super Admin can view and assign all marketing leads.
 - District and Upazila Sales both report directly to Divisional Sales.
 - Everyone sees only themselves plus the people below them (users.path, indexed).
 - A team member's area must be inside their manager's division.
@@ -37,7 +40,7 @@ For Bengali catalog updates, install GNU gettext, then run `python manage.py mak
 Use the templates in `deploy/samples/` and follow [deploy/PILOT.md](deploy/PILOT.md). The user import writes temporary passwords to a separate `.passwords.csv` file; deliver it securely and delete it after onboarding.
 
 ## Project layout
-- `apps/`: Django apps for accounts, geo, clients, visits, attendance, follow-ups, reports, performance, audit, and notifications.
+- `apps/`: Django apps for accounts, geo, clients, visits, attendance, follow-ups, reports, performance, audit, notifications, and the Digital Marketing CRM.
 - `config/`: project settings, URL routing, middleware, and health/media views.
 - `templates/`, `static/`: plain HTML, CSS, and JavaScript.
 - `deploy/`: Ubuntu systemd/Nginx setup, backup/restore/verification scripts, and pilot import samples.

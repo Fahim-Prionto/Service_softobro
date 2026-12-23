@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "apps.geo", "apps.accounts", "apps.clients", "apps.visits", "apps.followups", "apps.reports",
-    "apps.performance", "apps.audit", "apps.attendance", "apps.notifications",
+    "apps.performance", "apps.audit", "apps.attendance", "apps.notifications", "apps.marketing",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -41,6 +41,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.accounts.middleware.UserLanguageMiddleware",
     "apps.accounts.middleware.DivisionManagerReadOnlyMiddleware",
+    "apps.accounts.middleware.DigitalMarketingAccessMiddleware",
     "apps.accounts.middleware.MustChangePasswordMiddleware",
     "apps.accounts.middleware.TwoFactorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

@@ -16,6 +16,7 @@ urlpatterns = [
     path("", include("apps.performance.urls")),
     path("audit/", include("apps.audit.urls")),
     path("geo/", include("apps.geo.urls")),
+    path("crm/", include("apps.marketing.urls")),
     path("", include("apps.accounts.urls")),
 ]
 

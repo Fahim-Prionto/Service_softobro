@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n static %}{% block title %}{{ lead.name }} · {% trans "Lead CRM" %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/crm.css' %}">{% endblock %}
+{% block content %}
+<header class="crm-header">
+  <div><p class="crm-eyebrow">{% trans "Lead details" %}</p><h2>{{ lead.name }}</h2>
+    <p class="muted">{{ lead.phone }} · {{ lead.get_source_display }} · {{ lead.category.name }}</p></div>
+  <a class="btn light" href="{% url 'crm_dashboard' %}">← {% trans "Back to CRM" %}</a>
+</header>
+<div class="crm-detail-grid">
+  <section class="card"><h3>{% trans "Lead assignment and follow-up" %}</h3>
+    <form method="post" action="{% url 'crm_lead_update' lead.pk %}" class="crm-form">{% csrf_token %}
+      {% for field in update_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for error in field.errors %}<p class="err">{{ error }}</p>{% endfor %}</div>{% endfor %}
+      <button class="btn">{% trans "Save changes" %}</button>
+    </form>
+    <p class="crm-card-meta">{% trans "Created by" %}: {{ lead.created_by.display_name }} · {{ lead.created_at|date:"d M Y, H:i" }}</p>
+  </section>
+  <section class="card"><h3>{% trans "Log a follow-up" %}</h3>
+    <form method="post" action="{% url 'crm_lead_note' lead.pk %}" class="crm-form">{% csrf_token %}
+      {% for field in note_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for error in field.errors %}<p class="err">{{ error }}</p>{% endfor %}</div>{% endfor %}
+      <button class="btn">{% trans "Save follow-up note" %}</button>
+    </form>
+  </section>
+</div>
+<section class="card"><div class="crm-section-heading"><div><h3>{% trans "Activity and follow-up history" %}</h3><p class="muted">{% trans "Updates and notes are recorded with the responsible team member." %}</p></div></div>
+  <div class="crm-activity-list">{% for activity in activities %}<article class="crm-activity">
+    <span class="crm-activity-dot"></span><div><div class="crm-activity-heading"><b>{{ activity.get_kind_display }}</b><small>{{ activity.actor.display_name }} · {{ activity.created_at|date:"d M Y, H:i" }}</small></div>
+    <p>{{ activity.note }}</p></div></article>{% empty %}<p class="muted">{% trans "No activity has been recorded yet." %}</p>{% endfor %}</div>
+</section>
+{% endblock %}

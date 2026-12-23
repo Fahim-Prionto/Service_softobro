@@ -28,6 +28,7 @@ class AppUserManager(UserManager):
 class User(AbstractUser):
     class Role(models.TextChoices):
         SUPER_ADMIN = "SUPER_ADMIN", _("Super Admin")
+        DIGITAL_MARKETER = "DIGITAL_MARKETER", _("Digital Marketer")
         DIV_MANAGER = "DIV_MANAGER", _("Divisional Manager")
         DIV_SALES = "DIV_SALES", _("Divisional Sales")
         DISTRICT_SALES = "DISTRICT_SALES", _("District Sales")
@@ -35,6 +36,7 @@ class User(AbstractUser):
 
     # Who may sit directly under whom.
     ALLOWED_PARENT = {
+        Role.DIGITAL_MARKETER: [Role.SUPER_ADMIN],
         Role.DIV_MANAGER: [Role.SUPER_ADMIN],
         Role.DIV_SALES: [Role.DIV_MANAGER],
         Role.DISTRICT_SALES: [Role.DIV_SALES],
@@ -42,7 +44,8 @@ class User(AbstractUser):
     }
     # Which roles each role may create.
     CREATABLE = {
-        Role.SUPER_ADMIN: [Role.DIV_MANAGER, Role.DIV_SALES, Role.DISTRICT_SALES, Role.UPAZILA_SALES],
+        Role.SUPER_ADMIN: [Role.DIGITAL_MARKETER, Role.DIV_MANAGER, Role.DIV_SALES,
+                           Role.DISTRICT_SALES, Role.UPAZILA_SALES],
         Role.DIV_MANAGER: [Role.DIV_SALES],
         Role.DIV_SALES: [Role.DISTRICT_SALES, Role.UPAZILA_SALES],
     }

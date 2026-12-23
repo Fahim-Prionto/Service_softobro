@@ -5,16 +5,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">{% block extra_head %}{% endblock %}</head>
 <body>
 <button class="sidebar-toggle" type="button" aria-label="{% trans 'Open menu' %}" aria-expanded="false">☰</button>
 <div class="sidebar-backdrop"></div>
 <aside class="side">
   <div class="brand">
-    <div class="brand-mark">SM</div>
-    <h1>{% trans "Service" %}<br>{% trans "Management" %}</h1>
+    <div class="brand-mark">{% if user.role == 'DIGITAL_MARKETER' %}DM{% else %}SM{% endif %}</div>
+    <h1>{% if user.role == 'DIGITAL_MARKETER' %}{% trans "Digital" %}<br>{% trans "Marketing" %}{% else %}{% trans "Service" %}<br>{% trans "Management" %}{% endif %}</h1>
   </div>
   <nav>
+    {% if user.role == 'DIGITAL_MARKETER' %}
+    <a href="{% url 'crm_dashboard' %}" data-nav="crm"><span class="nav-icon">▦</span>{% trans "Lead CRM" %}</a>
+    {% else %}
     <a href="{% url 'dashboard' %}" data-nav="dashboard"><span class="nav-icon">⌂</span>{% trans "Dashboard" %}</a>
     <a href="{% url 'client_list' %}" data-nav="clients"><span class="nav-icon">◫</span>{% trans "Clients" %}</a>
     <a href="{% url 'visit_list' %}" data-nav="visits"><span class="nav-icon">◆</span>{% trans "Visits" %}</a>
@@ -37,6 +40,8 @@
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'locked_accounts' %}"><span class="nav-icon">⊘</span>{% trans "Locked accounts" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'two_factor_settings' %}"><span class="nav-icon">◉</span>{% trans "Two-factor policy" %}</a>{% endif %}
     {% if user.creatable_roles and user.role != 'DIV_MANAGER' %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}
+    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'crm_dashboard' %}" data-nav="crm"><span class="nav-icon">▦</span>{% trans "Lead CRM" %}</a>{% endif %}
+    {% endif %}
     <a href="{% url 'profile' %}" data-nav="profile"><span class="nav-icon">○</span>{% trans "My profile" %}</a>
   </nav>
   <div class="me">{{ user.display_name }}<small>{{ user.get_role_display }}</small>
@@ -52,4 +57,5 @@
   {% block content %}{% endblock %}
 </main>
 <script src="{% static 'js/app.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
 </body></html>

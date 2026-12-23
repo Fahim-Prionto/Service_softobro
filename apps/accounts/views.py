@@ -226,7 +226,8 @@ def _dashboard_filters(user, base_users, request):
         )
 
     roles = [(value, label) for value, label in User.Role.choices
-             if user.role == User.Role.SUPER_ADMIN or value != User.Role.SUPER_ADMIN]
+             if value != User.Role.DIGITAL_MARKETER
+             and (user.role == User.Role.SUPER_ADMIN or value != User.Role.SUPER_ADMIN)]
     selected_role = request.GET.get("role", "")
     if selected_role not in {value for value, _ in roles}:
         selected_role = ""
@@ -314,6 +315,8 @@ def _district_performance(employee_rows):
 @login_required
 def dashboard(request):
     me = request.user
+    if me.role == User.Role.DIGITAL_MARKETER:
+        return redirect("crm_dashboard")
     today = timezone.localdate()
     year, month = parse_ym(request.GET.get("ym")) or (today.year, today.month)
     ym = f"{year}-{month:02d}"
@@ -321,10 +324,10 @@ def dashboard(request):
         return _district_sales_dashboard(request, me, today, year, month, ym)
     if me.role == User.Role.DIV_MANAGER:
         return _division_manager_dashboard(request, me, today, year, month, ym)
-    team = me.visible_users().exclude(pk=me.pk)
+    team = me.visible_users().exclude(pk=me.pk).exclude(role=User.Role.DIGITAL_MARKETER)
     counts = [(label, team.filter(role=value).count()) for value, label in User.Role.choices
               if value != User.Role.SUPER_ADMIN]
-    base_users = me.visible_users().distinct()
+    base_users = me.visible_users().exclude(role=User.Role.DIGITAL_MARKETER).distinct()
     filters = _dashboard_filters(me, base_users, request)
     performance_users = list(filters["users"])
     performance_ids = [member.pk for member in performance_users]
@@ -664,7 +667,9 @@ def user_list(request):
 def user_create(request):
     if not request.user.creatable_roles():
         raise PermissionDenied
-    form = UserCreateForm(request.POST or None, request.FILES or None, creator=request.user)
+    initial = {"role": request.GET.get("role")} if request.method == "GET" else None
+    form = UserCreateForm(request.POST or None, request.FILES or None, creator=request.user,
+                          initial=initial)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         log(request, "USER_CREATE", user, f"Created {user.display_name} ({user.get_role_display()})",

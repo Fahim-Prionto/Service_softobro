@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load i18n static %}{% block title %}{% trans "Lead CRM" %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/crm.css' %}">{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/crm.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="crm-header">
+  <div><p class="crm-eyebrow">{% trans "Digital Marketing" %}</p><h2>{% trans "Lead CRM" %}</h2>
+    <p class="muted">{% trans "Track leads, assignments, and follow-ups in one place." %}</p></div>
+  <div class="crm-actions">
+    {% if user.role == 'SUPER_ADMIN' %}<a class="btn light" href="{% url 'user_list' %}?role=DIGITAL_MARKETER">{% trans "Marketing team" %}</a>
+      <a class="btn light" href="{% url 'user_create' %}?role=DIGITAL_MARKETER">{% trans "Add marketer" %}</a>{% endif %}
+    <a class="btn" href="{% url 'crm_lead_create' %}">+ {% trans "Add lead" %}</a>
+  </div>
+</header>
+
+<section class="crm-kpis" aria-label="{% trans 'CRM summary' %}">
+  <article class="card"><small>{% trans "All leads" %}</small><b>{{ total_leads }}</b></article>
+  <article class="card"><small>{% trans "Open leads" %}</small><b>{{ open_leads }}</b></article>
+  <article class="card {% if overdue_count %}crm-kpi-alert{% endif %}"><small>{% trans "Follow-ups due" %}</small><b>{{ due_count }}</b></article>
+  <article class="card"><small>{% trans "Won" %}</small><b>{{ won_count }}</b></article>
+</section>
+
+<section class="card crm-followups">
+  <div class="crm-section-heading"><div><h3>{% trans "Follow-up queue" %}</h3>
+    <p class="muted">{% trans "Due today or overdue" %}{% if overdue_count %} · <strong>{{ overdue_count }} {% trans "overdue" %}</strong>{% endif %}</p></div>
+    <span class="tag {% if overdue_count %}off{% else %}ok{% endif %}">{{ due_count }}</span></div>
+  <div class="crm-due-list">
+  {% for lead in due_leads %}<a class="crm-due-item" href="{% url 'crm_lead_detail' lead.pk %}">
+    <span><b>{{ lead.name }}</b><small>{{ lead.phone }} · {{ lead.get_status_display }} · {% if lead.assigned_to %}{{ lead.assigned_to.display_name }}{% else %}{% trans "Unassigned" %}{% endif %}</small></span>
+    <time class="{% if lead.next_follow_up < today %}crm-overdue{% endif %}">{{ lead.next_follow_up|date:"d M Y" }}</time>
+  </a>{% empty %}<p class="muted">{% trans "No follow-ups are due. Schedule one from a lead card." %}</p>{% endfor %}
+  </div>
+</section>
+
+{% if user.role == 'SUPER_ADMIN' %}
+<section class="card">
+  <div class="crm-section-heading"><div><h3>{% trans "Digital Marketing team" %}</h3>
+    <p class="muted">{% trans "Assigned workload and due follow-ups by team member" %}</p></div></div>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th>{% trans "Team member" %}</th><th>{% trans "Assigned leads" %}</th><th>{% trans "Follow-ups due" %}</th></tr></thead>
+    <tbody>{% for member in team_rows %}<tr><td>{{ member.display_name }}</td><td>{{ member.lead_count }}</td><td>{% if member.due_count %}<span class="tag off">{{ member.due_count }}</span>{% else %}0{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">{% trans "No digital marketers yet. Add a team member to get started." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<section class="crm-board-section">
+  <div class="crm-section-heading"><div><h3>{% trans "Lead pipeline" %}</h3><p class="muted">{% trans "Update the stage, owner, or next follow-up directly on a card." %}</p></div>
+    {% if user.role == 'SUPER_ADMIN' %}<a class="btn light" href="{% url 'crm_category_create' %}">{% trans "Manage categories" %}</a>{% endif %}
+  </div>
+  <form class="crm-filters" method="get">
+    <input name="q" value="{{ selected_q }}" placeholder="{% trans 'Search name or phone' %}" aria-label="{% trans 'Search name or phone' %}">
+    <select name="category" aria-label="{% trans 'Category' %}"><option value="">{% trans "All categories" %}</option>{% for item in categories %}<option value="{{ item.pk }}" {% if selected_category == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>
+    <select name="source" aria-label="{% trans 'Source' %}"><option value="">{% trans "All sources" %}</option>{% for value,label in sources %}<option value="{{ value }}" {% if selected_source == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    {% if user.role == 'SUPER_ADMIN' %}<select name="assigned_to" aria-label="{% trans 'Assignee' %}"><option value="">{% trans "All marketers" %}</option>{% for member in marketers %}<option value="{{ member.pk }}" {% if selected_assignee == member.pk|stringformat:"s" %}selected{% endif %}>{{ member.display_name }}</option>{% endfor %}</select>{% endif %}
+    <button class="btn">{% trans "Filter" %}</button>
+  </form>
+
+  <div class="crm-board">
+  {% for status,label,cards in stages %}<section class="crm-column" data-crm-stage="{{ status }}">
+    <h4>{{ label }} <span>{{ cards|length }}</span></h4>
+    <div class="crm-card-list">
+    {% for lead in cards %}<article class="crm-lead-card" data-crm-lead="{{ lead.pk }}">
+      <div class="crm-card-top"><span class="crm-drag-handle" draggable="true" aria-label="{% trans 'Drag lead to another stage' %}" title="{% trans 'Drag to change stage' %}">⠿</span><a href="{% url 'crm_lead_detail' lead.pk %}"><b>{{ lead.name }}</b></a><span class="tag">{{ lead.category.name }}</span></div>
+      <p class="crm-phone">{{ lead.phone }}</p>
+      <p class="crm-card-meta">{{ lead.get_source_display }} · {% trans "Owner" %}: {% if lead.assigned_to %}{{ lead.assigned_to.display_name }}{% else %}{% trans "Unassigned" %}{% endif %}</p>
+      {% if lead.next_follow_up %}<p class="crm-card-meta {% if lead.next_follow_up <= today and lead.status != 'WON' and lead.status != 'LOST' %}crm-overdue{% endif %}">{% trans "Follow-up" %}: {{ lead.next_follow_up|date:"d M Y" }}</p>{% endif %}
+      <form class="crm-card-form" method="post" action="{% url 'crm_lead_update' lead.pk %}">{% csrf_token %}
+        <label>{% trans "Stage" %}<select name="status">{% for value,option in status_choices %}<option value="{{ value }}" {% if lead.status == value %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+        <label>{% trans "Assigned to" %}<select name="assigned_to"><option value="">{% trans "Unassigned" %}</option>{% for member in marketers %}<option value="{{ member.pk }}" {% if lead.assigned_to_id == member.pk %}selected{% endif %}>{{ member.display_name }}</option>{% endfor %}</select></label>
+        <label>{% trans "Next follow-up" %}<input type="date" name="next_follow_up" value="{{ lead.next_follow_up|date:'Y-m-d' }}"></label>
+        <button class="btn light">{% trans "Save changes" %}</button>
+      </form>
+    </article>{% empty %}<p class="crm-empty">{% trans "No leads in this stage." %}</p>{% endfor %}
+    </div>
+  </section>{% endfor %}
+  </div>
+</section>
+{% endblock %}

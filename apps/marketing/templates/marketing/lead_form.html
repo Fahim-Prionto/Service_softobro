@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n static %}{% block title %}{{ title }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/crm.css' %}">{% endblock %}
+{% block content %}
+<div class="crm-form-wrap"><header class="page-header"><p class="crm-eyebrow">{% trans "Digital Marketing" %}</p><h2>{{ title }}</h2></header>
+<form class="card crm-form" method="post">{% csrf_token %}
+  {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {% for error in field.errors %}<p class="err">{{ error }}</p>{% endfor %}</div>{% endfor %}
+  {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="crm-form-actions"><button class="btn">{% trans "Create lead" %}</button><a class="btn light" href="{% url 'crm_dashboard' %}">{% trans "Cancel" %}</a></div>
+</form></div>
+{% endblock %}

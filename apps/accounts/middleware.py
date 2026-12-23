@@ -46,6 +46,31 @@ class DivisionManagerReadOnlyMiddleware:
         return None
 
 
+class DigitalMarketingAccessMiddleware:
+    allowed_views = {
+        "crm_dashboard", "crm_lead_create", "crm_lead_detail", "crm_lead_update",
+        "crm_lead_note", "crm_category_create", "logout", "profile", "language_switch",
+        "password_change", "two_factor_setup", "two_factor_qr", "two_factor_verify",
+        "two_factor_disable",
+    }
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        if (request.user.is_authenticated
+                and request.user.role == request.user.Role.DIGITAL_MARKETER
+                and request.resolver_match.view_name not in self.allowed_views
+                and not request.path.startswith("/static/")):
+            from django.shortcuts import redirect
+
+            return redirect("crm_dashboard")
+        return None
+
+
 class MustChangePasswordMiddleware:
     allowed_paths = {"/login/", "/logout/", "/password/", "/healthz/"}
 
