@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
@@ -33,6 +34,7 @@ class LeadCreateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = LeadCategory.objects.all()
         self.fields["assigned_to"].queryset = assignable_users(user)
+        self.initial.setdefault("next_follow_up", timezone.localdate())
         if user.role in CRM_ASSIGNABLE_ROLES:
             self.initial.setdefault("assigned_to", user.pk)
 

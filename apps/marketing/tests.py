@@ -157,6 +157,15 @@ class LeadCrmTests(TestCase):
         self.assertContains(response, "A lead with this phone number already exists.")
         self.assertEqual(Lead.objects.count(), 1)
 
+    def test_new_lead_followup_date_defaults_to_today(self):
+        self.login(self.marketer)
+
+        response = self.client.get(reverse("crm_lead_create"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"]["next_follow_up"].value(), timezone.localdate())
+
     def test_only_super_admin_can_manage_categories(self):
         self.login(self.marketer)
         response = self.client.get(reverse("crm_category_create"))
