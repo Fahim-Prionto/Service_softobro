@@ -7,6 +7,11 @@ from .constants import CRM_ASSIGNABLE_ROLES
 from .models import Lead, LeadActivity, LeadCategory
 
 
+class CRMUserChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.display_name
+
+
 class LeadCategoryForm(forms.ModelForm):
     class Meta:
         model = LeadCategory
@@ -15,7 +20,7 @@ class LeadCategoryForm(forms.ModelForm):
 
 
 class LeadCreateForm(forms.ModelForm):
-    assigned_to = forms.ModelChoiceField(
+    assigned_to = CRMUserChoiceField(
         queryset=User.objects.none(), required=False, label=_("Assign to"))
     next_follow_up = forms.DateField(
         required=False, widget=forms.DateInput(attrs={"type": "date"}), label=_("Next follow-up"))
@@ -39,7 +44,7 @@ class LeadCreateForm(forms.ModelForm):
 
 
 class LeadUpdateForm(forms.ModelForm):
-    assigned_to = forms.ModelChoiceField(
+    assigned_to = CRMUserChoiceField(
         queryset=User.objects.none(), required=False, label=_("Assigned to"))
     next_follow_up = forms.DateField(
         required=False, widget=forms.DateInput(attrs={"type": "date"}), label=_("Next follow-up"))

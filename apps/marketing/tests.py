@@ -99,6 +99,9 @@ class LeadCrmTests(TestCase):
             first_name="Division Sales", role=User.Role.DIV_SALES,
             reports_to=manager)
         self.login(manager)
+        form_response = self.client.get(reverse("crm_lead_create"))
+        self.assertContains(form_response, sales.display_name)
+        self.assertNotContains(form_response, sales.username)
 
         response = self.client.post(reverse("crm_lead_create"), {
             "name": "Manager-assigned lead",
