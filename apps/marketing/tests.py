@@ -60,6 +60,67 @@ class LeadCrmTests(TestCase):
         self.assertEqual(
             self.client.get(reverse("client_list")).url, reverse("crm_dashboard"))
 
+    def test_sales_roles_can_use_crm_within_their_reporting_team(self):
+        manager = User.objects.create_user(
+            "01730000001", password="pass12345", phone="01730000001",
+            first_name="Division Manager", role=User.Role.DIV_MANAGER,
+            reports_to=self.admin)
+        sales = User.objects.create_user(
+            "01730000002", password="pass12345", phone="01730000002",
+            first_name="Division Sales", role=User.Role.DIV_SALES,
+            reports_to=manager)
+        district_sales = User.objects.create_user(
+            "01730000003", password="pass12345", phone="01730000003",
+            first_name="District Sales", role=User.Role.DISTRICT_SALES,
+            reports_to=sales)
+        other_manager = User.objects.create_user(
+            "01730000004", password="pass12345", phone="01730000004",
+            first_name="Other Manager", role=User.Role.DIV_MANAGER,
+            reports_to=self.admin)
+        team_lead = self.make_lead("District team lead", district_sales)
+        other_lead = self.make_lead("Different team lead", other_manager)
+
+        for user in (manager, sales, district_sales):
+            with self.subTest(role=user.role):
+                self.login(user)
+                response = self.client.get(reverse("crm_dashboard"))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, team_lead.name)
+                self.assertNotContains(response, other_lead.name)
+                self.assertContains(response, "Lead CRM")
+
+    def test_manager_can_create_and_assign_lead_to_team_member(self):
+        manager = User.objects.create_user(
+            "01730000005", password="pass12345", phone="01730000005",
+            first_name="Division Manager", role=User.Role.DIV_MANAGER,
+            reports_to=self.admin)
+        sales = User.objects.create_user(
+            "01730000006", password="pass12345", phone="01730000006",
+            first_name="Division Sales", role=User.Role.DIV_SALES,
+            reports_to=manager)
+        self.login(manager)
+
+        response = self.client.post(reverse("crm_lead_create"), {
+            "name": "Manager-assigned lead",
+            "phone": "01740000001",
+            "source": Lead.Source.FACEBOOK,
+            "category": self.category.pk,
+            "assigned_to": sales.pk,
+        })
+
+        self.assertEqual(response.status_code, 302)
+        lead = Lead.objects.get(phone="01740000001")
+        self.assertEqual(lead.created_by, manager)
+        self.assertEqual(lead.assigned_to, sales)
+        response = self.client.post(reverse("crm_lead_update", args=[lead.pk]), {
+            "status": Lead.Status.CONNECTED,
+            "assigned_to": sales.pk,
+            "next_follow_up": "",
+        })
+        self.assertEqual(response.status_code, 302)
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, Lead.Status.CONNECTED)
+
     def test_super_admin_dashboard_shows_followups_and_team_workload(self):
         due_date = timezone.localdate() - timedelta(days=1)
         lead = self.make_lead(

@@ -19,7 +19,8 @@ Without DB_NAME the project uses SQLite (for quick local tests). Run tests: `pyt
 ## Rules built in
 - Super Admin creates any role; Divisional Manager creates Divisional Sales; Divisional Sales creates District and Upazila Sales.
 - Super Admin can add Digital Marketers from My Team. Their accounts are restricted to the Lead CRM and essential account/security pages; Super Admin can review the full team workload and follow-up queue in Lead CRM.
-- Lead CRM keeps marketing leads separate from service clients. Marketers see their assigned work; Super Admin can view and assign all marketing leads.
+- Super Admin, Digital Marketers, Divisional Managers, Divisional Sales, and District Sales can use the Lead CRM. Team leads are scoped to each user's reporting tree, and managers can assign leads within their team.
+- Lead CRM keeps marketing leads separate from service clients. Super Admin can view and assign all CRM leads.
 - District and Upazila Sales both report directly to Divisional Sales.
 - Everyone sees only themselves plus the people below them (users.path, indexed).
 - A team member's area must be inside their manager's division.

@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
 
+from .constants import CRM_ASSIGNABLE_ROLES
 from .models import Lead, LeadActivity, LeadCategory
 
 
@@ -26,9 +27,8 @@ class LeadCreateForm(forms.ModelForm):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = LeadCategory.objects.all()
-        self.fields["assigned_to"].queryset = User.objects.filter(
-            role=User.Role.DIGITAL_MARKETER, is_active=True).order_by("first_name", "last_name")
-        if user.role == User.Role.DIGITAL_MARKETER:
+        self.fields["assigned_to"].queryset = assignable_users(user)
+        if user.role in CRM_ASSIGNABLE_ROLES:
             self.initial.setdefault("assigned_to", user.pk)
 
     def clean_phone(self):
@@ -48,10 +48,20 @@ class LeadUpdateForm(forms.ModelForm):
         model = Lead
         fields = ["status", "assigned_to", "next_follow_up"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["assigned_to"].queryset = User.objects.filter(
-            role=User.Role.DIGITAL_MARKETER, is_active=True).order_by("first_name", "last_name")
+        self.fields["assigned_to"].queryset = assignable_users(user)
+
+
+def assignable_users(user):
+    users = User.objects.filter(
+        role__in=CRM_ASSIGNABLE_ROLES, is_active=True
+    ).order_by("first_name", "last_name")
+    if user.role == User.Role.SUPER_ADMIN:
+        return users
+    if user.role == User.Role.DIGITAL_MARKETER:
+        return users.filter(role=User.Role.DIGITAL_MARKETER)
+    return users.filter(path__startswith=user.path)
 
 
 class LeadNoteForm(forms.ModelForm):

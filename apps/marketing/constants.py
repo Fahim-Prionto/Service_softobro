@@ -1,0 +1,9 @@
+CRM_ACCESS_ROLES = (
+    "SUPER_ADMIN",
+    "DIGITAL_MARKETER",
+    "DIV_MANAGER",
+    "DIV_SALES",
+    "DISTRICT_SALES",
+)
+
+CRM_ASSIGNABLE_ROLES = tuple(role for role in CRM_ACCESS_ROLES if role != "SUPER_ADMIN")

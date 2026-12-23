@@ -12,7 +12,10 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 
-from .forms import LeadCategoryForm, LeadCreateForm, LeadNoteForm, LeadUpdateForm
+from .constants import CRM_ACCESS_ROLES, CRM_ASSIGNABLE_ROLES
+from .forms import (
+    LeadCategoryForm, LeadCreateForm, LeadNoteForm, LeadUpdateForm, assignable_users,
+)
 from .models import Lead, LeadActivity, LeadCategory
 
 
@@ -20,7 +23,7 @@ def crm_access_required(view):
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        if request.user.role not in (User.Role.SUPER_ADMIN, User.Role.DIGITAL_MARKETER):
+        if request.user.role not in CRM_ACCESS_ROLES:
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapped
@@ -30,7 +33,12 @@ def visible_leads(user):
     qs = Lead.objects.select_related("category", "assigned_to", "created_by")
     if user.role == User.Role.SUPER_ADMIN:
         return qs
-    return qs.filter(Q(assigned_to=user) | Q(created_by=user, assigned_to__isnull=True))
+    if user.role == User.Role.DIGITAL_MARKETER:
+        return qs.filter(Q(assigned_to=user) | Q(created_by=user, assigned_to__isnull=True))
+    return qs.filter(
+        Q(assigned_to__path__startswith=user.path)
+        | Q(created_by__path__startswith=user.path, assigned_to__isnull=True)
+    )
 
 
 def lead_update_note(changes):
@@ -49,7 +57,7 @@ def dashboard(request):
         leads = leads.filter(category_id=category)
     if source:
         leads = leads.filter(source=source)
-    if assignee and request.user.role == User.Role.SUPER_ADMIN:
+    if assignee:
         leads = leads.filter(assigned_to_id=assignee)
 
     stages = [
@@ -62,7 +70,7 @@ def dashboard(request):
     team_rows = []
     if request.user.role == User.Role.SUPER_ADMIN:
         team_rows = User.objects.filter(
-            role=User.Role.DIGITAL_MARKETER, is_active=True
+            role__in=CRM_ASSIGNABLE_ROLES, is_active=True
         ).annotate(
             lead_count=Count("marketing_leads"),
             due_count=Count(
@@ -87,8 +95,7 @@ def dashboard(request):
         "selected_category": category,
         "selected_source": source,
         "selected_assignee": assignee,
-        "marketers": User.objects.filter(
-            role=User.Role.DIGITAL_MARKETER, is_active=True).order_by("first_name", "last_name"),
+        "assignees": assignable_users(request.user),
         "team_rows": team_rows,
         "today": today,
     })
@@ -116,7 +123,7 @@ def lead_detail(request, pk):
     lead = get_object_or_404(visible_leads(request.user), pk=pk)
     return render(request, "marketing/lead_detail.html", {
         "lead": lead,
-        "update_form": LeadUpdateForm(instance=lead),
+        "update_form": LeadUpdateForm(instance=lead, user=request.user),
         "note_form": LeadNoteForm(),
         "activities": lead.activities.select_related("actor")[:50],
     })
@@ -129,7 +136,7 @@ def lead_update(request, pk):
     old_status = lead.get_status_display()
     old_assignee = lead.assigned_to.display_name if lead.assigned_to else _("Unassigned")
     old_follow_up = lead.next_follow_up
-    form = LeadUpdateForm(request.POST, instance=lead)
+    form = LeadUpdateForm(request.POST, instance=lead, user=request.user)
     if form.is_valid():
         with transaction.atomic():
             updated = form.save()

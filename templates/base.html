@@ -40,7 +40,7 @@
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'locked_accounts' %}"><span class="nav-icon">⊘</span>{% trans "Locked accounts" %}</a>{% endif %}
     {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'two_factor_settings' %}"><span class="nav-icon">◉</span>{% trans "Two-factor policy" %}</a>{% endif %}
     {% if user.creatable_roles and user.role != 'DIV_MANAGER' %}<a href="{% url 'user_create' %}"><span class="nav-icon">＋</span>{% trans "Add member" %}</a>{% endif %}
-    {% if user.role == 'SUPER_ADMIN' %}<a href="{% url 'crm_dashboard' %}" data-nav="crm"><span class="nav-icon">▦</span>{% trans "Lead CRM" %}</a>{% endif %}
+    {% if user.role == 'SUPER_ADMIN' or user.role == 'DIV_MANAGER' or user.role == 'DIV_SALES' or user.role == 'DISTRICT_SALES' %}<a href="{% url 'crm_dashboard' %}" data-nav="crm"><span class="nav-icon">▦</span>{% trans "Lead CRM" %}</a>{% endif %}
     {% endif %}
     <a href="{% url 'profile' %}" data-nav="profile"><span class="nav-icon">○</span>{% trans "My profile" %}</a>
   </nav>
