@@ -71,6 +71,8 @@ class User(AbstractUser):
     division = models.ForeignKey("geo.Division", null=True, blank=True, on_delete=models.PROTECT)
     managed_divisions = models.ManyToManyField(
         "geo.Division", blank=True, related_name="managers")
+    assigned_divisions = models.ManyToManyField(
+        "geo.Division", blank=True, related_name="assigned_marketers")
     district = models.ForeignKey("geo.District", null=True, blank=True, on_delete=models.PROTECT)
     upazila = models.ForeignKey("geo.Upazila", null=True, blank=True, on_delete=models.PROTECT)
     assigned_upazilas = models.ManyToManyField(
@@ -140,6 +142,10 @@ class User(AbstractUser):
         if self.role == self.Role.DIV_MANAGER:
             divisions = list(self.divisions_managed())
             parts.extend(getattr(division, name_field) for division in divisions)
+        elif self.role == self.Role.DIGITAL_MARKETER:
+            parts.extend(
+                self.assigned_divisions.values_list(name_field, flat=True)
+            )
         else:
             parts.extend(
                 getattr(place, name_field)

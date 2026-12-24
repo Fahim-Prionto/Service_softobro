@@ -123,6 +123,11 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
         help_text=_("Choose one or more divisions for this manager."),
         widget=forms.CheckboxSelectMultiple,
     )
+    assigned_divisions = forms.ModelMultipleChoiceField(
+        queryset=Division.objects.all(), required=False, label=_("Assigned divisions"),
+        help_text=_("Choose one or more divisions for this digital marketer."),
+        widget=forms.CheckboxSelectMultiple,
+    )
     assigned_upazilas = forms.ModelMultipleChoiceField(
         queryset=Upazila.objects.none(), required=False, label=_("Assigned upazilas"),
         help_text=_("Choose a division or district first, then add one or more upazilas."),
@@ -132,7 +137,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "phone", "email", "nid", "address", "joining_date",
-                  "photo", "role", "reports_to", "division", "managed_divisions",
+                  "photo", "role", "reports_to", "division", "managed_divisions", "assigned_divisions",
                   "district", "upazila", "assigned_upazilas"]
         labels = {
             "first_name": _("First name"), "last_name": _("Last name"), "phone": _("Phone"),
@@ -187,6 +192,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
             self.add_error("reports_to", _("This person cannot be the manager for the chosen role."))
         div, dist, upa = d.get("division"), d.get("district"), d.get("upazila")
         managed_divisions = list(d.get("managed_divisions", Division.objects.none()))
+        assigned_divisions = list(d.get("assigned_divisions", Division.objects.none()))
         assigned_upazilas = d.get("assigned_upazilas")
         if role not in (R.DIV_SALES, R.DISTRICT_SALES):
             assigned_upazilas = Upazila.objects.none()
@@ -197,8 +203,15 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
                 self.add_error("managed_divisions", _("Choose at least one division."))
             div = managed_divisions[0] if managed_divisions else None
             dist = upa = None
+            assigned_divisions = []
+        elif role == R.DIGITAL_MARKETER:
+            if not assigned_divisions:
+                self.add_error("assigned_divisions", _("Choose at least one division."))
+            div = dist = upa = None
+            managed_divisions = []
         else:
             managed_divisions = []
+            assigned_divisions = []
             if role == R.DIV_SALES:
                 if not div:
                     self.add_error("division", _("Division is required for this role."))
@@ -222,6 +235,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
                 self.add_error("reports_to", _("The area must be inside the manager's division."))
         d.update(
             division=div, managed_divisions=managed_divisions,
+            assigned_divisions=assigned_divisions,
             district=dist, upazila=upa, assigned_upazilas=assigned_upazilas,
         )
         return d
@@ -233,6 +247,7 @@ class UserCreateForm(PhoneMixin, forms.ModelForm):
         user.must_change_password = True
         user.save()
         user.managed_divisions.set(self.cleaned_data["managed_divisions"])
+        user.assigned_divisions.set(self.cleaned_data["assigned_divisions"])
         user.assigned_upazilas.set(self.cleaned_data["assigned_upazilas"])
         return user
 

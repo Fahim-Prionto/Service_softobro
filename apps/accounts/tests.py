@@ -128,6 +128,30 @@ class HierarchyTests(TestCase):
         })
         self.assertFalse(User.objects.filter(phone="01710000003").exists())
 
+    def test_digital_marketer_can_be_assigned_multiple_divisions(self):
+        self.login("admin")
+        form_response = self.client.get(reverse("user_create"))
+        self.assertContains(form_response, 'id="id_assigned_divisions_0"')
+        response = self.client.post(reverse("user_create"), {
+            "first_name": "Multi Division Marketer", "phone": "01710000005",
+            "password": "pass12345", "role": "DIGITAL_MARKETER",
+            "reports_to": self.admin.pk,
+            "assigned_divisions": [self.dhaka.pk, self.ctg.pk],
+        })
+        self.assertEqual(response.status_code, 302)
+        marketer = User.objects.get(phone="01710000005")
+        self.assertSetEqual(set(marketer.assigned_divisions.all()), {self.dhaka, self.ctg})
+        self.assertIn("Dhaka", marketer.area_display)
+        self.assertIn("Chattogram", marketer.area_display)
+
+        response = self.client.post(reverse("user_create"), {
+            "first_name": "Unassigned Marketer", "phone": "01710000006",
+            "password": "pass12345", "role": "DIGITAL_MARKETER",
+            "reports_to": self.admin.pk,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(phone="01710000006").exists())
+
     def test_division_and_district_sales_can_have_multiple_upazilas(self):
         self.login("admin")
         self.make("DIV_MANAGER", self.admin, division=self.dhaka)

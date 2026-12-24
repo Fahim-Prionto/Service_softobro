@@ -9,7 +9,8 @@ class AppUserAdmin(UserAdmin):
     list_filter = ("role", "is_active")
     fieldsets = UserAdmin.fieldsets + (("Service", {"fields": (
         "role", "phone", "nid", "photo", "address", "joining_date",
-        "reports_to", "division", "managed_divisions", "district", "upazila", "assigned_upazilas",
+        "reports_to", "division", "managed_divisions", "assigned_divisions",
+        "district", "upazila", "assigned_upazilas",
         "must_change_password")}),)
 
     def save_model(self, request, obj, form, change):

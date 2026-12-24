@@ -126,9 +126,12 @@
   if (role && parent) {
     const toggle = () => {
       const r = role.value;
-      row("division").style.display = r && r !== "DIV_MANAGER" ? "" : "none";
+      row("division").style.display = r && r !== "DIV_MANAGER" && r !== "DIGITAL_MARKETER" ? "" : "none";
       if (row("managed_divisions")) {
         row("managed_divisions").style.display = r === "DIV_MANAGER" ? "" : "none";
+      }
+      if (row("assigned_divisions")) {
+        row("assigned_divisions").style.display = r === "DIGITAL_MARKETER" ? "" : "none";
       }
       row("district").style.display = (r === "DISTRICT_SALES" || r === "UPAZILA_SALES") ? "" : "none";
       row("upazila").style.display = r === "UPAZILA_SALES" ? "" : "none";
